@@ -23,6 +23,15 @@ canvas{display:block}
 .settingChoice button.active,.settingToggle.active{background:#d5a743;color:#211506;border-color:#ffe19a}
 #volumeRange{width:100%;accent-color:#e8c25a}
 #settingsClose{width:100%;margin-top:10px;background:#8b5b25;color:#fff1d0}
+#touchControls{display:none}
+#touchControls.active{display:block}
+#aimPad{position:fixed;z-index:18;left:20px;bottom:calc(24px + env(safe-area-inset-bottom));width:clamp(104px,29vw,132px);height:clamp(104px,29vw,132px);border:3px solid rgba(232,194,90,.95);border-radius:50%;background:radial-gradient(circle,rgba(28,35,48,.82),rgba(8,13,24,.88));box-shadow:0 4px 18px #0009;touch-action:none;pointer-events:auto}
+#aimPad:before{content:'';position:absolute;inset:22%;border:2px solid #ffffff35;border-radius:50%}
+#aimKnob{position:absolute;left:50%;top:50%;width:44%;height:44%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a1,#d5a743 65%,#80511b);border:2px solid #fff0b4;box-shadow:0 3px 10px #0009;transform:translate(-50%,-50%);pointer-events:none}
+#aimLabel{position:absolute;left:0;right:0;bottom:-23px;text-align:center;color:#ffe7a5;font-size:11px;font-weight:bold;text-shadow:0 2px 3px #000;pointer-events:none}
+#fireTouch{position:fixed;z-index:18;right:22px;bottom:calc(38px + env(safe-area-inset-bottom));width:clamp(82px,23vw,108px);height:clamp(82px,23vw,108px);border:3px solid #ffe0a0;border-radius:50%;background:radial-gradient(circle at 35% 28%,#ffcf6a,#c65b25 70%,#6c2416);box-shadow:0 5px 18px #000b;color:#fff4d9;font-size:14px;font-weight:900;touch-action:manipulation;pointer-events:auto}
+#fireTouch:active{transform:scale(.94)}
+@media (orientation:landscape){#aimPad{width:94px;height:94px;left:16px;bottom:14px}#fireTouch{width:82px;height:82px;right:18px;bottom:18px}}
 </style>
 </head>
 <body>
@@ -38,6 +47,10 @@ canvas{display:block}
  <div class="settingRow"><label for="volumeRange">Genel ses seviyesi</label><strong id="volumeValue">60%</strong></div>
  <input id="volumeRange" type="range" min="0" max="100" value="60">
  <button id="settingsClose">Kapat</button>
+</div>
+<div id="touchControls">
+ <div id="aimPad" aria-label="360 derece nişan joysticki"><div id="aimKnob"></div><div id="aimLabel">360° NİŞAN</div></div>
+ <button id="fireTouch" type="button">ATEŞ ET</button>
 </div>
 <script>
 const WW=960,WH=540,GY=450,GRAV=760,WK=140,CW=24,CH=22,NC=9;
@@ -76,13 +89,13 @@ try{best=+localStorage.getItem('tks_best')||0}catch(e){}
 const rnd=(a,b)=>a+Math.random()*(b-a);
 
 /* ===== SES ===== */
-let AC=null,NB=null,master=null,musicBus=null,sfxBus=null,musicOn=true,sfxOn=true,volumeLevel=.6,mstep=0,nextT=0;
+let AC=null,NB=null,master=null,musicBus=null,sfxBus=null,musicOn=true,sfxOn=true,volumeLevel=.6,mstep=0,nextT=0,musicTimer=null;
 let controlMode='stick',stick=null,stickAim={vx:570,vy:-420};
 try{controlMode=localStorage.getItem('tks_control')||'stick';musicOn=localStorage.getItem('tks_music')!=='false';sfxOn=localStorage.getItem('tks_sfx')!=='false';volumeLevel=Math.max(0,Math.min(1,Number(localStorage.getItem('tks_volume')??.6)))}catch(e){}
 function ensureAudio(){
  if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.82;musicBus=AC.createGain();sfxBus=AC.createGain();musicBus.connect(master);sfxBus.connect(master);const comp=AC.createDynamicsCompressor();comp.threshold.value=-22;comp.knee.value=24;comp.ratio.value=3;master.connect(comp);comp.connect(AC.destination);applyAudioSettings();NB=AC.createBuffer(1,AC.sampleRate*.6,AC.sampleRate);
-  const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nextT=AC.currentTime+.1;setInterval(musicTick,40)}catch(e){}}
- if(AC&&AC.state==='suspended')AC.resume();
+  const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nextT=AC.currentTime+.05;musicTimer=setInterval(musicTick,40);AC.onstatechange=()=>{if(AC&&AC.state==='running'&&musicOn){nextT=AC.currentTime+.05;musicTick()}}}catch(e){}}
+ if(AC&&AC.state==='suspended')AC.resume().then(()=>{if(musicOn){nextT=AC.currentTime+.05;musicTick()}}).catch(()=>{});
 }
 function tone(f,d,type,v,t,bus='sfx'){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(bus==='music'?(musicBus||master||AC.destination):(sfxBus||master||AC.destination));o.start(t);o.stop(t+d+.02)}
 function sweep(f1,f2,d,type,v){if(!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(sfxBus||master||AC.destination);o.start(t);o.stop(t+d+.02)}
@@ -91,14 +104,31 @@ function noise(d,v,f,ft){if(AC)noiseAt(AC.currentTime,d,v,f,ft)}
 const PEN=[48,50,53,55,57,60,62,65,67,69],mf=m=>440*Math.pow(2,(m-69)/12);
 const MEL=[0,-1,2,-1,4,-1,2,-1,5,-1,4,-1,2,-1,0,-1,0,-1,2,-1,4,-1,7,-1,5,-1,4,-1,2,-1,-1,-1],ROOT=[36,36,33,35];
 function drum(t,f,v){const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(35,f*.55),t+.32);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0005,t+.42);o.connect(g);g.connect(musicBus||master||AC.destination);o.start(t);o.stop(t+.44)}
-function sched(s,t){const bar=Math.floor(s/32)%4,st=s%32,m=MEL[st];if(m>=0){tone(mf(PEN[m]-12),.72,'sine',.032,t,'music');tone(mf(PEN[m]),.48,'triangle',.009,t+.025,'music')}if(st===0||st===16)tone(mf(ROOT[bar]-12),1.8,'sine',.032,t,'music');if(st===0)drum(t,62,.045)}
-function musicTick(){if(!AC)return;if(!musicOn){nextT=AC.currentTime;return}const sd=.34;while(nextT<AC.currentTime+.25){sched(mstep%128,nextT);nextT+=sd;mstep++}}
-function applyAudioSettings(){if(!AC||!musicBus||!sfxBus)return;musicBus.gain.setTargetAtTime(musicOn?volumeLevel*.48:0,AC.currentTime,.04);sfxBus.gain.setTargetAtTime(sfxOn?volumeLevel*.58:0,AC.currentTime,.04)}
+function sched(s,t){const bar=Math.floor(s/32)%4,st=s%32,m=MEL[st];if(m>=0){tone(mf(PEN[m]-12),.72,'sine',.14,t,'music');tone(mf(PEN[m]),.48,'triangle',.055,t+.025,'music')}if(st===0||st===16)tone(mf(ROOT[bar]-12),1.8,'sine',.12,t,'music');if(st===0)drum(t,62,.10)}
+function musicTick(){if(!AC||AC.state!=='running')return;if(!musicOn){nextT=AC.currentTime;return}const sd=.34;while(nextT<AC.currentTime+.25){sched(mstep%128,nextT);nextT+=sd;mstep++}}
+function applyAudioSettings(){if(!AC||!musicBus||!sfxBus)return;musicBus.gain.setTargetAtTime(musicOn?volumeLevel*.9:0,AC.currentTime,.04);sfxBus.gain.setTargetAtTime(sfxOn?volumeLevel*.7:0,AC.currentTime,.04)}
 function saveSetting(k,v){try{localStorage.setItem(k,String(v))}catch(e){}}
 const settingsBtn=document.getElementById('settingsBtn'),settingsPanel=document.getElementById('settingsPanel');
 const controlStickBtn=document.getElementById('controlStick'),controlDragBtn=document.getElementById('controlDrag');
 const sfxToggle=document.getElementById('sfxToggle'),musicToggle=document.getElementById('musicToggle'),volumeRange=document.getElementById('volumeRange'),volumeValue=document.getElementById('volumeValue');
-function refreshSettingsUI(){controlStickBtn.classList.toggle('active',controlMode==='stick');controlDragBtn.classList.toggle('active',controlMode==='drag');sfxToggle.textContent=sfxOn?'Açık':'Kapalı';sfxToggle.classList.toggle('active',sfxOn);musicToggle.textContent=musicOn?'Açık':'Kapalı';musicToggle.classList.toggle('active',musicOn);volumeRange.value=Math.round(volumeLevel*100);volumeValue.textContent=Math.round(volumeLevel*100)+'%';mmus.textContent='Müzik: '+(musicOn?'Açık':'Kapalı')}
+const touchControls=document.getElementById('touchControls'),aimPad=document.getElementById('aimPad'),aimKnob=document.getElementById('aimKnob'),fireTouch=document.getElementById('fireTouch');
+function syncTouchControls(){const show=mode==='aim'&&controlMode==='stick'&&!settingsPanel.classList.contains('open');touchControls.classList.toggle('active',show)}
+function refreshSettingsUI(){controlStickBtn.classList.toggle('active',controlMode==='stick');controlDragBtn.classList.toggle('active',controlMode==='drag');sfxToggle.textContent=sfxOn?'Açık':'Kapalı';sfxToggle.classList.toggle('active',sfxOn);musicToggle.textContent=musicOn?'Açık':'Kapalı';musicToggle.classList.toggle('active',musicOn);volumeRange.value=Math.round(volumeLevel*100);volumeValue.textContent=Math.round(volumeLevel*100)+'%';mmus.textContent='Müzik: '+(musicOn?'Açık':'Kapalı');syncTouchControls()}
+function setMusicEnabled(v){musicOn=v;saveSetting('tks_music',musicOn);ensureAudio();if(musicOn&&AC&&AC.state==='running'){nextT=AC.currentTime+.05;musicTick()}applyAudioSettings();refreshSettingsUI()}
+aimPad.addEventListener('pointerdown',e=>{if(mode!=='aim'||controlMode!=='stick')return;e.preventDefault();ensureAudio();stick={id:e.pointerId};aimPad.setPointerCapture(e.pointerId);updateStickAim(e.clientX,e.clientY)});
+aimPad.addEventListener('pointermove',e=>{if(stick&&stick.id===e.pointerId){e.preventDefault();updateStickAim(e.clientX,e.clientY)}});
+aimPad.addEventListener('pointerup',e=>{if(stick&&stick.id===e.pointerId)stick=null});
+aimPad.addEventListener('pointercancel',e=>{if(stick&&stick.id===e.pointerId)stick=null});
+fireTouch.addEventListener('click',()=>{if(mode==='aim'&&controlMode==='stick'){ensureAudio();firePlayer(stickAim)}});
+settingsBtn.onclick=()=>{settingsPanel.classList.toggle('open');syncTouchControls()};
+document.getElementById('settingsClose').onclick=()=>{settingsPanel.classList.remove('open');syncTouchControls()};
+controlStickBtn.onclick=()=>{controlMode='stick';saveSetting('tks_control',controlMode);stick=null;refreshSettingsUI()};
+controlDragBtn.onclick=()=>{controlMode='drag';saveSetting('tks_control',controlMode);stick=null;refreshSettingsUI()};
+sfxToggle.onclick=()=>{sfxOn=!sfxOn;saveSetting('tks_sfx',sfxOn);applyAudioSettings();refreshSettingsUI()};
+musicToggle.onclick=()=>setMusicEnabled(!musicOn);
+volumeRange.oninput=()=>{volumeLevel=Number(volumeRange.value)/100;saveSetting('tks_volume',volumeLevel);applyAudioSettings();refreshSettingsUI()};
+mmus.onclick=()=>setMusicEnabled(!musicOn);
+refreshSettingsUI();
 settingsBtn.onclick=()=>settingsPanel.classList.toggle('open');
 document.getElementById('settingsClose').onclick=()=>settingsPanel.classList.remove('open');
 controlStickBtn.onclick=()=>{controlMode='stick';saveSetting('tks_control',controlMode);refreshSettingsUI();stick=null};
@@ -138,10 +168,10 @@ function startLevel(){
  const L=LV[lvl];cP=makeCastle('P',L.map,1);cE=makeCastle('E',L.map,L.hp);warriors=cP.ws.concat(cE.ws);
  shots=L.shots;pr=[];gt=[];drag=null;parts=[];after=null;afterT=0;ended=false;mode='aim';sel=0;eq=0;
  left=[999,2+Math.min(lvl,3),1+Math.min(lvl,3),1+Math.min(Math.floor(lvl/2),2),1+Math.min(Math.floor(lvl/3),2),1+Math.min(Math.floor(lvl/2),2)];catP.ta=catE.ta=catP.a=catE.a=REST;shake=0;flash=0;slow=0;
- banner='Bölüm '+(lvl+1)+': '+L.name;bannerT=2.6;initAmb();
+ banner='Bölüm '+(lvl+1)+': '+L.name;bannerT=2.6;initAmb();syncTouchControls();
 }
 function newGame(){lvl=0;score=0;startLevel()}
-function showMenu(t,x,b){mt.textContent=t;mx.textContent=x;mbtn.textContent=b;menu.classList.remove('hidden');mode='menu'}
+function showMenu(t,x,b){mt.textContent=t;mx.textContent=x;mbtn.textContent=b;menu.classList.remove('hidden');mode='menu';syncTouchControls()}
 mbtn.onclick=()=>{ensureAudio();menu.classList.add('hidden');newGame()};
 function schedule(t,f){if(!ended){after=f;afterT=t}}
 function saveBest(){if(score>best){best=score;try{localStorage.setItem('tks_best',best)}catch(e){}}}
@@ -161,15 +191,13 @@ function toWorld(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.lef
 function launchVec(d){const dx=d.sx-d.cx,dy=d.sy-d.cy,dist=Math.hypot(dx,dy);if(dist<18)return null;const sp=Math.min(dist,220)*3.1;return{vx:dx/dist*sp,vy:dy/dist*sp}}
 function btnX(i){return 35+i*150}
 function firePlayer(v){if(!v||mode!=='aim'||shots<=0)return;shots--;if(left[sel]<900)left[sel]--;fire('P',v.vx,v.vy,sel);if(left[sel]<=0)sel=0}
-const STICK_X=112,STICK_Y=365,STICK_R=54;
-function updateStickAim(p){let dx=p.x-STICK_X,dy=p.y-STICK_Y,dist=Math.hypot(dx,dy);if(dist>STICK_R){dx=dx/dist*STICK_R;dy=dy/dist*STICK_R;dist=STICK_R}const mag=Math.hypot(dx,dy);if(mag<3)return;const power=470+dist*4.1;stickAim={vx:dx/mag*power,vy:dy/mag*power}}
+function updateStickAim(clientX,clientY){const r=aimPad.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,rad=r.width*.34;let dx=clientX-cx,dy=clientY-cy,dist=Math.hypot(dx,dy);if(dist>rad){dx=dx/dist*rad;dy=dy/dist*rad;dist=rad}aimKnob.style.transform='translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px))';const mag=Math.hypot(dx,dy);if(mag>=2){const power=460+(dist/rad)*220;stickAim={vx:dx/mag*power,vy:dy/mag*power}}}
 cv.addEventListener('pointerdown',e=>{if(mode!=='aim'||settingsPanel.classList.contains('open'))return;ensureAudio();const p=toWorld(e);
  if(p.y>WH-62){for(let i=0;i<AM.length;i++)if(p.x>btnX(i)&&p.x<btnX(i)+140&&left[i]>0){sel=i;if(AC)tone(520,.09,'sine',.035,AC.currentTime)}return}
- if(controlMode==='stick'&&p.x<190&&p.y>292&&p.y<438){stick={id:e.pointerId};updateStickAim(p);cv.setPointerCapture(e.pointerId);return}
- if(controlMode==='stick'&&p.x>WW-145&&p.y>300&&p.y<440){firePlayer(stickAim);return}
+ if(controlMode==='stick')return;
  if(controlMode==='drag'&&p.y<WH-62){drag={sx:p.x,sy:p.y,cx:p.x,cy:p.y};cv.setPointerCapture(e.pointerId)}
 });
-cv.addEventListener('pointermove',e=>{if(stick&&stick.id===e.pointerId){updateStickAim(toWorld(e));return}if(!drag)return;const p=toWorld(e);drag.cx=p.x;drag.cy=p.y});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const p=toWorld(e);drag.cx=p.x;drag.cy=p.y});
 cv.addEventListener('pointerup',e=>{if(stick&&stick.id===e.pointerId){stick=null;return}if(!drag)return;const v=launchVec(drag);drag=null;firePlayer(v)});
 cv.addEventListener('pointercancel',e=>{if(stick&&stick.id===e.pointerId)stick=null;drag=null});
 
@@ -219,13 +247,13 @@ function enemyFire(){
  const tg=cP.keep&&cP.keep.st==='solid'?cP.keep:ranked[0],tx=tg.x+CW/2,ty=tg.y+CH/2,ax=L.wind*WK;let best=null;
  // Aynı rüzgâr ve yerçekimiyle gerçek yörünge taraması; rastgele hedef seçimi kaldırıldı.
  for(let angle=.24;angle<=1.38;angle+=.035){const sn=Math.sin(angle),cs=Math.cos(angle);
-  for(let speed=340;speed<=1160;speed+=20){let x=PE.x-cs*81,y=PE.y-sn*81,vx=-speed*cs,vy=-speed*sn,miss=1e9;
+  for(let speed=320;speed<=660;speed+=20){let x=PE.x-cs*81,y=PE.y-sn*81,vx=-speed*cs,vy=-speed*sn,miss=1e9;
    for(let t=0;t<4;t+=.025){vx+=ax*.025;vy+=GRAV*.025;x+=vx*.025;y+=vy*.025;const d=Math.hypot(x-tx,y-ty);if(d<miss)miss=d;if(x<=tx-18||y>GY||y<-80)break}
    if(!best||miss<best.miss)best={angle,speed,miss};
   }
  }
  if(!best||best.miss>95){mode='aim';return}
- const spread=1-L.acc,aimAngle=best.angle+rnd(-1,1)*spread*.035,aimSpeed=best.speed*(1+rnd(-1,1)*spread*.025);
+ const spread=1-L.acc,aimAngle=best.angle+rnd(-1,1)*spread*.035,aimSpeed=Math.min(680,best.speed*(1+rnd(-1,1)*spread*.025));
  fire('E',-aimSpeed*Math.cos(aimAngle),-aimSpeed*Math.sin(aimAngle),Math.random()<Math.min(.35,lvl*.04)?1:0);
 }
 function afterShot(owner){
@@ -427,13 +455,7 @@ function drawPath(x,y,vx,vy){
   if(i%4===0){ctx.fillStyle='rgba(255,255,255,'+(1-i/120)*.85+')';ctx.beginPath();ctx.arc(x,y,3-i*.02,0,6.283);ctx.fill()}}
 }
 function integrity(c){let s=0;for(const b of c.list)if(b.st==='solid')s++;return s/c.list.length}
-function drawVirtualControls(){
- if(mode!=='aim'||controlMode!=='stick')return;ctx.save();ctx.globalAlpha=.88;
- ctx.fillStyle='rgba(8,13,24,.68)';ctx.strokeStyle='rgba(232,194,90,.8)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(STICK_X,STICK_Y,STICK_R,0,6.283);ctx.fill();ctx.stroke();
- ctx.strokeStyle='rgba(255,255,255,.2)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(STICK_X,STICK_Y,STICK_R*.58,0,6.283);ctx.stroke();
- const m=Math.hypot(stickAim.vx,stickAim.vy)||1,kx=STICK_X+stickAim.vx/m*STICK_R*.58,ky=STICK_Y+stickAim.vy/m*STICK_R*.58;ctx.fillStyle='rgba(232,194,90,.95)';ctx.beginPath();ctx.arc(kx,ky,17,0,6.283);ctx.fill();ctx.fillStyle='#2b1a08';ctx.font='bold 10px sans-serif';ctx.textAlign='center';ctx.fillText('360°',STICK_X,STICK_Y+STICK_R+20);
- const bx=850,by=365,gr=ctx.createRadialGradient(bx-10,by-12,4,bx,by,52);gr.addColorStop(0,'#ffcf6a');gr.addColorStop(1,'#a84424');ctx.fillStyle=gr;ctx.strokeStyle='#f4d18b';ctx.lineWidth=3;ctx.beginPath();ctx.arc(bx,by,48,0,6.283);ctx.fill();ctx.stroke();ctx.fillStyle='#fff3d5';ctx.font='bold 15px sans-serif';ctx.fillText('ATEŞ ET',bx,by+5);ctx.restore();
-}
+function drawVirtualControls(){}
 function drawHUD(){
  const L=LV[lvl];
  ctx.fillStyle='rgba(8,6,10,.55)';rr(8,8,WW-16,34,8);ctx.fill();
