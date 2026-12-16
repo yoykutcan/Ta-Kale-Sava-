@@ -19,7 +19,7 @@ canvas{display:block}
 <canvas id="c"></canvas>
 <div id="menu"><h1 id="mt"></h1><p id="mx"></p><button id="mbtn"></button><button id="mmus">Müzik: Açık</button></div>
 <script>
-const WW=960,WH=540,GY=450,GRAV=900,WK=140,CW=24,CH=22,NC=9;
+const WW=960,WH=540,GY=450,GRAV=760,WK=140,CW=24,CH=22,NC=9;
 const PP={x:300,y:GY-76},PE={x:WW-300,y:GY-76};
 const AM=[{n:'Taş',R:46,d:1,c:'#c4c9d2'},{n:'Ateş',R:62,d:1.7,c:'#ff7a1a'},{n:'Üçlü',R:40,d:1,c:'#58c7ff'},{n:'Ağır',R:82,d:2.4,c:'#c08aff'},{n:'Yıldırım',R:54,d:1.25,c:'#ffe66d'},{n:'Parçalı',R:40,d:.8,c:'#7de7c3'}];
 function mkMap(fl,base){const rows=['....K....'];
@@ -48,36 +48,28 @@ function resize(){dpr=devicePixelRatio||1;const iw=innerWidth,ih=innerHeight;cv.
 addEventListener('resize',resize);resize();
 
 let lvl=0,score=0,best=0,mode='menu',shots=0,cP,cE,pr=[],gt=[],drag=null,banner='',bannerT=0,parts=[],after=null,afterT=0,ended=false,warriors=[],time=0,
-    shake=0,flash=0,slow=0,shotOwner='P',sel=0,left=[999,3,2,1,1,1],stars=0,amb=[],streaks=[],birds=[],eq=0,bolt=0,boltX=0,boltT=4;
+    shake=0,flash=0,slow=0,shotOwner='P',sel=0,left=[999,3,2,1,1,1],stars=0,amb=[],streaks=[],birds=[],eq=0,bolt=0,boltX=0,boltT=4,stick=null,stickAim={vx:650,vy:-420};
 const clouds=[{x:100,y:90,r:26,s:10},{x:420,y:60,r:20,s:7},{x:700,y:110,r:30,s:13}];
 const catP={a:-2.4,ta:-2.4,rt:0},catE={a:-2.4,ta:-2.4,rt:0},REST=-2.4,COCK=-3.9;
 try{best=+localStorage.getItem('tks_best')||0}catch(e){}
 const rnd=(a,b)=>a+Math.random()*(b-a);
 
 /* ===== SES ===== */
-let AC=null,NB=null,musicOn=true,mstep=0,nextT=0;
+let AC=null,NB=null,master=null,musicOn=true,mstep=0,nextT=0;
 function ensureAudio(){
- if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();NB=AC.createBuffer(1,AC.sampleRate*.6,AC.sampleRate);
+ if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.62;const comp=AC.createDynamicsCompressor();comp.threshold.value=-18;comp.knee.value=18;comp.ratio.value=4;master.connect(comp);comp.connect(AC.destination);NB=AC.createBuffer(1,AC.sampleRate*.6,AC.sampleRate);
   const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nextT=AC.currentTime+.1;setInterval(musicTick,40)}catch(e){}}
  if(AC&&AC.state==='suspended')AC.resume();
 }
-function tone(f,d,type,v,t){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
-function sweep(f1,f2,d,type,v){if(!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}
-function noiseAt(t,d,v,f,ft){const s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;fl.type=ft||'lowpass';fl.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);s.connect(fl);fl.connect(g);g.connect(AC.destination);s.start(t,rnd(0,.3),d)}
+function tone(f,d,type,v,t){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(master||AC.destination);o.start(t);o.stop(t+d+.02)}
+function sweep(f1,f2,d,type,v){if(!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(master||AC.destination);o.start(t);o.stop(t+d+.02)}
+function noiseAt(t,d,v,f,ft){const s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;fl.type=ft||'lowpass';fl.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);s.connect(fl);fl.connect(g);g.connect(master||AC.destination);s.start(t,rnd(0,.3),d)}
 function noise(d,v,f,ft){if(AC)noiseAt(AC.currentTime,d,v,f,ft)}
-const PEN=[50,53,55,57,60,62,65,67,69,72],mf=m=>440*Math.pow(2,(m-69)/12);
-const MEL=[5,-1,6,-1,7,-1,6,-1,4,-1,5,-1,3,-1,2,-1,5,-1,6,-1,8,-1,7,-1,6,-1,4,-1,5,-1,-1,-1],ROOT=[38,38,33,36];
-function drum(t,f,v){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.4,t+.22);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.32)}
-function sched(s,t){
- const bar=Math.floor(s/32)%4,st=s%32,m=MEL[st];
- if(m>=0){tone(mf(PEN[m]),.34,'triangle',.07,t);tone(mf(PEN[m])*2,.12,'sine',.025,t)}
- if(st===0||st===16)tone(mf(ROOT[bar]),1.4,'sine',.08,t);
- if(st%8===0)drum(t,110,.3);
- if(st===12||st===28)drum(t,160,.2);
- if(st%4===2)noiseAt(t,.05,.05,2500,'bandpass');
- if(lvl>=3&&st%2===1)noiseAt(t,.04,.025,6000,'highpass');
-}
-function musicTick(){if(!AC)return;if(!musicOn){nextT=AC.currentTime;return}const sd=Math.max(.11,.17-lvl*.008);while(nextT<AC.currentTime+.2){sched(mstep%128,nextT);nextT+=sd;mstep++}}
+const PEN=[48,50,53,55,57,60,62,65,67,69],mf=m=>440*Math.pow(2,(m-69)/12);
+const MEL=[0,-1,2,-1,4,-1,2,-1,5,-1,4,-1,2,-1,0,-1,0,-1,2,-1,4,-1,7,-1,5,-1,4,-1,2,-1,-1,-1],ROOT=[36,36,33,35];
+function drum(t,f,v){const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(35,f*.55),t+.32);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0005,t+.42);o.connect(g);g.connect(master||AC.destination);o.start(t);o.stop(t+.44)}
+function sched(s,t){const bar=Math.floor(s/32)%4,st=s%32,m=MEL[st];if(m>=0){tone(mf(PEN[m]-12),.72,'sine',.032,t);tone(mf(PEN[m]),.48,'triangle',.009,t+.025)}if(st===0||st===16)tone(mf(ROOT[bar]-12),1.8,'sine',.032,t);if(st===0)drum(t,62,.045)}
+function musicTick(){if(!AC)return;if(!musicOn){nextT=AC.currentTime;return}const sd=.34;while(nextT<AC.currentTime+.25){sched(mstep%128,nextT);nextT+=sd;mstep++}}
 mmus.onclick=()=>{ensureAudio();musicOn=!musicOn;mmus.textContent='Müzik: '+(musicOn?'Açık':'Kapalı')};
 function vib(n){try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}}
 
@@ -129,17 +121,18 @@ function endGame(won,msg){
 
 /* ===== GİRDİ ===== */
 function toWorld(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left-ox)/sc,y:(e.clientY-r.top-oy)/sc}}
-function launchVec(d){const dx=d.sx-d.cx,dy=d.sy-d.cy,dist=Math.hypot(dx,dy);if(dist<15)return null;const sp=Math.min(dist,240)*4.5;return{vx:dx/dist*sp,vy:dy/dist*sp}}
+function launchVec(d){const dx=d.sx-d.cx,dy=d.sy-d.cy,dist=Math.hypot(dx,dy);if(dist<15)return null;const sp=Math.min(dist,240)*3.8;return{vx:dx/dist*sp,vy:dy/dist*sp}}
 function btnX(i){return 35+i*150}
-cv.addEventListener('pointerdown',e=>{
- if(mode!=='aim')return;ensureAudio();const p=toWorld(e);
- if(p.y>WH-62){for(let i=0;i<AM.length;i++)if(p.x>btnX(i)&&p.x<btnX(i)+140&&left[i]>0){sel=i;if(AC)tone(660,.06,'square',.06,AC.currentTime)}return}
- drag={sx:p.x,sy:p.y,cx:p.x,cy:p.y};cv.setPointerCapture(e.pointerId);
-});
-cv.addEventListener('pointermove',e=>{if(!drag)return;const p=toWorld(e);drag.cx=p.x;drag.cy=p.y});
-cv.addEventListener('pointerup',()=>{if(!drag)return;const v=launchVec(drag);drag=null;
- if(v&&mode==='aim'){shots--;if(left[sel]<900)left[sel]--;fire('P',v.vx,v.vy,sel);if(left[sel]<=0)sel=0}});
-cv.addEventListener('pointercancel',()=>{drag=null});
+function firePlayer(v){if(!v||mode!=='aim'||shots<=0)return;shots--;if(left[sel]<900)left[sel]--;fire('P',v.vx,v.vy,sel);if(left[sel]<=0)sel=0}
+function updateStickAim(p){let dx=Math.max(8,Math.min(54,p.x-112)),dy=Math.max(-54,Math.min(54,p.y-365));const mag=Math.hypot(dx,dy)||1,power=520+Math.min(54,mag)*8;stickAim={vx:dx/mag*power,vy:dy/mag*power}}
+cv.addEventListener('pointerdown',e=>{if(mode!=='aim')return;ensureAudio();const p=toWorld(e);
+ if(p.y>WH-62){for(let i=0;i<AM.length;i++)if(p.x>btnX(i)&&p.x<btnX(i)+140&&left[i]>0){sel=i;if(AC)tone(520,.09,'sine',.035,AC.currentTime)}return}
+ if(p.x<190&&p.y>292&&p.y<438){stick={id:e.pointerId};updateStickAim(p);cv.setPointerCapture(e.pointerId);return}
+ if(p.x>WW-145&&p.y>300&&p.y<440){firePlayer(stickAim);return}
+ drag={sx:p.x,sy:p.y,cx:p.x,cy:p.y};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(stick&&stick.id===e.pointerId){updateStickAim(toWorld(e));return}if(!drag)return;const p=toWorld(e);drag.cx=p.x;drag.cy=p.y});
+cv.addEventListener('pointerup',e=>{if(stick&&stick.id===e.pointerId){stick=null;return}if(!drag)return;const v=launchVec(drag);drag=null;firePlayer(v)});
+cv.addEventListener('pointercancel',e=>{if(stick&&stick.id===e.pointerId)stick=null;drag=null});
 
 /* ===== PARÇACIK VE YIKIM ===== */
 function mk(x,y,vx,vy,life,col,r,grow,grav,kind){parts.push({x,y,vx,vy,life,max:life,col,r,grow,grav,kind:kind||0,rot:rnd(0,6),vr:rnd(-8,8)})}
@@ -155,7 +148,7 @@ function shatter(b,ix,iy,pw){
 function hurt(b,amt,ix,iy,pw){b.hp-=amt;if(b.hp<=0)shatter(b,ix,iy,pw);else{dust(b.x+CW/2,b.y+CH/2,1);for(let i=0;i<3;i++)mk(b.x+rnd(0,CW),b.y+rnd(0,CH),rnd(-60,60),rnd(-90,-20),rnd(.4,.8),COL[b.t],rnd(1.5,2.5),0,500,1)}}
 function detach(b,vx,vy){if(b.st!=='solid')return;b.st='falling';b.vx=vx;b.vy=vy;b.vr=rnd(-1.5,1.5);dust(b.x+CW/2,b.y+CH,1)}
 function explode(x,y,A){
- const am=AM[A];
+ slow=Math.max(slow,.38);const am=AM[A];
  for(const c of[cP,cE])for(const b of c.list){
   if(b.st!=='solid')continue;const bx=b.x+CW/2,by=b.y+CH/2,d=Math.hypot(bx-x,by-y);
   if(d<am.R){hurt(b,am.d*(1-.5*d/am.R),x,y,220);if(b.st==='solid')b.vx=0}
@@ -182,40 +175,19 @@ function fire(owner,vx,vy,ai){
  for(let i=0;i<8;i++)mk(pv.x,pv.y+30,rnd(-50,50),rnd(-60,0),.6,'rgba(200,190,170,.5)',6,10,-10);
 }
 function enemyFire(){
- if(ended)return;
- const L=LV[lvl],live=cP.list.filter(b=>b.st==='solid');
- if(!live.length){mode='aim';return}
- const exposed=live.filter(b=>b.t==='K'||b.r<=2);
- const pool=exposed.length?exposed:live;
- let tg;
- if(cP.keep.st==='solid'&&Math.random()<.68)tg=cP.keep;
- else{
-  const ranked=pool.slice().sort((a,b)=>(a.r-b.r)+(Math.abs(a.c-4)-Math.abs(b.c-4))*.12);
-  tg=ranked[Math.floor(Math.random()*Math.min(4,ranked.length))];
- }
- const tx=tg.x+CW/2,ty=tg.y+CH/2,D=PE.x-tx,ax=L.wind*WK;
- let best=null;
- for(let angle=.22;angle<=1.28;angle+=.02){
-  const sn=Math.sin(angle),cs=Math.cos(angle);
-  for(let speed=260;speed<=1280;speed+=8){
-   const qa=.5*ax,qb=-speed*cs,qc=D;
-   let t=0;
-   if(Math.abs(qa)<1e-7){if(Math.abs(qb)<1e-7)continue;t=-qc/qb}
-   else{
-    const disc=qb*qb-4*qa*qc;if(disc<0)continue;
-    const root=Math.sqrt(disc),t1=(-qb-root)/(2*qa),t2=(-qb+root)/(2*qa);
-    t=[t1,t2].filter(v=>v>0).sort((a,b)=>a-b)[0]||0;
-   }
-   if(!(t>.05&&t<4))continue;
-   const predictedY=PE.y-speed*sn*t+.5*GRAV*t*t;
-   const error=Math.abs(predictedY-ty);
-   if(!best||error<best.error)best={angle,speed,error};
+ if(ended)return;const L=LV[lvl],live=cP.list.filter(b=>b.st==='solid');if(!live.length){mode='aim';return}
+ const pool=live.filter(b=>b.t==='K'||b.r<=2),ranked=(pool.length?pool:live).slice().sort((a,b)=>a.r-b.r+((Math.abs(a.c-4)-Math.abs(b.c-4))*.08));
+ const tg=cP.keep&&cP.keep.st==='solid'?cP.keep:ranked[0],tx=tg.x+CW/2,ty=tg.y+CH/2,ax=L.wind*WK;let best=null;
+ // Aynı rüzgâr ve yerçekimiyle gerçek yörünge taraması; rastgele hedef seçimi kaldırıldı.
+ for(let angle=.24;angle<=1.38;angle+=.035){const sn=Math.sin(angle),cs=Math.cos(angle);
+  for(let speed=340;speed<=1160;speed+=20){let x=PE.x-cs*81,y=PE.y-sn*81,vx=-speed*cs,vy=-speed*sn,miss=1e9;
+   for(let t=0;t<4;t+=.025){vx+=ax*.025;vy+=GRAV*.025;x+=vx*.025;y+=vy*.025;const d=Math.hypot(x-tx,y-ty);if(d<miss)miss=d;if(x<=tx-18||y>GY||y<-80)break}
+   if(!best||miss<best.miss)best={angle,speed,miss};
   }
  }
- if(!best){mode='aim';return}
- const spread=(1-L.acc),aimAngle=best.angle+rnd(-1,1)*spread*.035;
- const aimSpeed=best.speed*(1+rnd(-1,1)*spread*.045);
- fire('E',-aimSpeed*Math.cos(aimAngle),-aimSpeed*Math.sin(aimAngle),Math.random()<Math.min(.45,lvl*.055)?1:0);
+ if(!best||best.miss>95){mode='aim';return}
+ const spread=1-L.acc,aimAngle=best.angle+rnd(-1,1)*spread*.035,aimSpeed=best.speed*(1+rnd(-1,1)*spread*.025);
+ fire('E',-aimSpeed*Math.cos(aimAngle),-aimSpeed*Math.sin(aimAngle),Math.random()<Math.min(.35,lvl*.04)?1:0);
 }
 function afterShot(owner){
  if(ended)return;mode='resolving';
@@ -228,7 +200,7 @@ function afterShot(owner){
 function solidAt(x,y){for(const c of[cP,cE])for(const b of c.list)if(b.st==='solid'&&x>b.x&&x<b.x+CW&&y>b.y&&y<b.y+CH)return true;return false}
 
 function update(dt0){
- let dt=dt0;if(slow>0){slow-=dt0;dt=dt0*.35}
+ dt0*=.78;let dt=dt0;if(slow>0){slow-=dt0;dt=dt0*.22}
  time+=dt;shake*=Math.pow(.02,dt);flash=Math.max(0,flash-dt0*1.6);
  if(banner){bannerT-=dt0;if(bannerT<=0)banner=''}
  const L=LV[lvl],wv=L.wind;
@@ -415,6 +387,12 @@ function drawPath(x,y,vx,vy){
   if(i%4===0){ctx.fillStyle='rgba(255,255,255,'+(1-i/120)*.85+')';ctx.beginPath();ctx.arc(x,y,3-i*.02,0,6.283);ctx.fill()}}
 }
 function integrity(c){let s=0;for(const b of c.list)if(b.st==='solid')s++;return s/c.list.length}
+function drawVirtualControls(){
+ if(mode!=='aim')return;ctx.save();ctx.globalAlpha=.82;
+ ctx.fillStyle='rgba(8,13,24,.58)';ctx.strokeStyle='rgba(232,194,90,.72)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(112,365,55,0,6.283);ctx.fill();ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(112,365,34,0,6.283);ctx.stroke();
+ const m=Math.hypot(stickAim.vx,stickAim.vy)||1,kx=112+stickAim.vx/m*34,ky=365+stickAim.vy/m*34;ctx.fillStyle='rgba(232,194,90,.9)';ctx.beginPath();ctx.arc(kx,ky,17,0,6.283);ctx.fill();ctx.fillStyle='#2b1a08';ctx.font='bold 10px sans-serif';ctx.textAlign='center';ctx.fillText('NİŞAN',112,435);
+ const bx=850,by=365,gr=ctx.createRadialGradient(bx-10,by-12,4,bx,by,52);gr.addColorStop(0,'#ffcf6a');gr.addColorStop(1,'#a84424');ctx.fillStyle=gr;ctx.strokeStyle='#f4d18b';ctx.lineWidth=3;ctx.beginPath();ctx.arc(bx,by,48,0,6.283);ctx.fill();ctx.stroke();ctx.fillStyle='#fff3d5';ctx.font='bold 15px sans-serif';ctx.fillText('ATEŞ ET',bx,by+5);ctx.restore();
+}
 function drawHUD(){
  const L=LV[lvl];
  ctx.fillStyle='rgba(8,6,10,.55)';rr(8,8,WW-16,34,8);ctx.fill();
@@ -450,12 +428,12 @@ function draw(){
  for(const p of pr){const A=AM[p.ai];ctx.fillStyle='#22222a';ctx.beginPath();ctx.arc(p.x,p.y,8,0,6.283);ctx.fill();ctx.fillStyle=A.c;ctx.beginPath();ctx.arc(p.x-2,p.y-2,4,0,6.283);ctx.fill()}
  drawWeather();
  if(flash>0){ctx.fillStyle='rgba(255,255,255,'+flash*.5+')';ctx.fillRect(-20,-20,WW+40,WH+40)}
- drawHUD();
+ drawVirtualControls();drawHUD();
 }
 let last=performance.now();
 function loop(now){const dt=Math.min((now-last)/1000,.033);last=now;update(dt);draw();requestAnimationFrame(loop)}
 cP=makeCastle('P',LV[0].map,1);cE=makeCastle('E',LV[0].map,1);warriors=cP.ws.concat(cE.ws);initAmb();
-showMenu('Doğu Kaleleri Kuşatması','Mancınığını sürükleyip bırakarak fırlat. Düşman kalesinin tepesindeki altın süsü düşür. Taş çatlar, ahşap yanar, katlar tek tek çöker. 12 bölüm boyunca düşman keskinleşir, rüzgar sertleşir. En iyi skor: '+best,'Başla');
+showMenu('Taş Kale Savaşı','Mancınığı ekrandan sürükleyip bırakarak veya sol alttaki nişan joystickiyle ayarla. Sağ alttaki ATEŞ ET düğmesine dokun. Düşman kalesinin altın tepesini düşür. En iyi skor: '+best,'Başla');
 requestAnimationFrame(loop);
 </script>
 </body>
