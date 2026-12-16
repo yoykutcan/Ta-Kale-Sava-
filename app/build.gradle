@@ -2,6 +2,11 @@ plugins {
     id 'com.android.application'
 }
 
+def releaseKeystorePath = System.getenv("ANDROID_KEYSTORE_FILE")
+def ciRunNumber = System.getenv("GITHUB_RUN_NUMBER")
+def ciVersionCode = ciRunNumber ? 1000 + ciRunNumber.toInteger() : 1
+def ciVersionName = ciRunNumber ? "1.0." + ciRunNumber : "1.0"
+
 android {
     namespace 'com.ornek.taskale'
     compileSdk 34
@@ -10,13 +15,27 @@ android {
         applicationId 'com.ornek.taskale'
         minSdk 21
         targetSdk 34
-        versionCode 1
-        versionName '1.0'
+        versionCode ciVersionCode
+        versionName ciVersionName
+    }
+
+    signingConfigs {
+        release {
+            if (releaseKeystorePath) {
+                storeFile file(releaseKeystorePath)
+                storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
             minifyEnabled false
+            if (releaseKeystorePath) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 
