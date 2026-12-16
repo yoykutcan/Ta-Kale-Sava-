@@ -23,15 +23,6 @@ canvas{display:block}
 .settingChoice button.active,.settingToggle.active{background:#d5a743;color:#211506;border-color:#ffe19a}
 #volumeRange{width:100%;accent-color:#e8c25a}
 #settingsClose{width:100%;margin-top:10px;background:#8b5b25;color:#fff1d0}
-#touchControls{display:none}
-#touchControls.active{display:block}
-#aimPad{position:fixed;z-index:18;left:20px;bottom:calc(24px + env(safe-area-inset-bottom));width:clamp(104px,29vw,132px);height:clamp(104px,29vw,132px);border:3px solid rgba(232,194,90,.95);border-radius:50%;background:radial-gradient(circle,rgba(28,35,48,.82),rgba(8,13,24,.88));box-shadow:0 4px 18px #0009;touch-action:none;pointer-events:auto}
-#aimPad:before{content:'';position:absolute;inset:22%;border:2px solid #ffffff35;border-radius:50%}
-#aimKnob{position:absolute;left:50%;top:50%;width:44%;height:44%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a1,#d5a743 65%,#80511b);border:2px solid #fff0b4;box-shadow:0 3px 10px #0009;transform:translate(-50%,-50%);pointer-events:none}
-#aimLabel{position:absolute;left:0;right:0;bottom:-23px;text-align:center;color:#ffe7a5;font-size:11px;font-weight:bold;text-shadow:0 2px 3px #000;pointer-events:none}
-#fireTouch{position:fixed;z-index:18;right:22px;bottom:calc(38px + env(safe-area-inset-bottom));width:clamp(82px,23vw,108px);height:clamp(82px,23vw,108px);border:3px solid #ffe0a0;border-radius:50%;background:radial-gradient(circle at 35% 28%,#ffcf6a,#c65b25 70%,#6c2416);box-shadow:0 5px 18px #000b;color:#fff4d9;font-size:14px;font-weight:900;touch-action:manipulation;pointer-events:auto}
-#fireTouch:active{transform:scale(.94)}
-@media (orientation:landscape){#aimPad{width:94px;height:94px;left:16px;bottom:14px}#fireTouch{width:82px;height:82px;right:18px;bottom:18px}}
 </style>
 </head>
 <body>
@@ -40,22 +31,16 @@ canvas{display:block}
 <button id="settingsBtn" aria-label="Ayarlar">⚙</button>
 <div id="settingsPanel">
  <h2>Oyun Ayarları</h2>
- <div class="settingRow"><span>Kontrol yöntemi</span></div>
- <div class="settingChoice"><button id="controlStick">360° Joystick</button><button id="controlDrag">Sürükle-bırak</button></div>
- <div class="settingRow"><span>Ses efektleri</span><button class="settingToggle" id="sfxToggle">Açık</button></div>
+  <div class="settingRow"><span>Ses efektleri</span><button class="settingToggle" id="sfxToggle">Açık</button></div>
  <div class="settingRow"><span>Arka plan müziği</span><button class="settingToggle" id="musicToggle">Açık</button></div>
  <div class="settingRow"><label for="volumeRange">Genel ses seviyesi</label><strong id="volumeValue">60%</strong></div>
  <input id="volumeRange" type="range" min="0" max="100" value="60">
  <button id="settingsClose">Kapat</button>
 </div>
-<div id="touchControls">
- <div id="aimPad" aria-label="360 derece nişan joysticki"><div id="aimKnob"></div><div id="aimLabel">360° NİŞAN</div></div>
- <button id="fireTouch" type="button">ATEŞ ET</button>
-</div>
 <script>
 const WW=960,WH=540,GY=450,GRAV=760,WK=140,CW=24,CH=22,NC=9;
 const PP={x:300,y:GY-76},PE={x:WW-300,y:GY-76};
-const AM=[{n:'Taş',R:46,d:1,c:'#c4c9d2'},{n:'Ateş',R:62,d:1.7,c:'#ff7a1a'},{n:'Üçlü',R:40,d:1,c:'#58c7ff'},{n:'Ağır',R:82,d:2.4,c:'#c08aff'},{n:'Yıldırım',R:54,d:1.25,c:'#ffe66d'},{n:'Parçalı',R:40,d:.8,c:'#7de7c3'}];
+const AM=[{n:'Taş',R:42,d:.72,c:'#c4c9d2'},{n:'Ateş',R:58,d:1.05,c:'#ff7a1a'},{n:'Üçlü',R:34,d:.48,c:'#58c7ff'},{n:'Ağır',R:86,d:2.55,c:'#c08aff'},{n:'Yıldırım',R:56,d:1.65,c:'#ffe66d'},{n:'Parçalı',R:38,d:.42,c:'#7de7c3'}];
 function mkMap(fl,base){const rows=['....K....'];
  fl.forEach(w=>{const rw=Math.min(9,w+2),rp=(9-rw)/2,wp=(9-w)/2;rows.push('.'.repeat(rp)+'r'.repeat(rw)+'.'.repeat(rp));
   let s='';for(let i=0;i<w;i++)s+=i%2?'x':'w';rows.push('.'.repeat(wp)+s+'.'.repeat(wp))});
@@ -82,48 +67,38 @@ function resize(){dpr=devicePixelRatio||1;const iw=innerWidth,ih=innerHeight;cv.
 addEventListener('resize',resize);resize();
 
 let lvl=0,score=0,best=0,mode='menu',shots=0,cP,cE,pr=[],gt=[],drag=null,banner='',bannerT=0,parts=[],after=null,afterT=0,ended=false,warriors=[],time=0,
-    shake=0,flash=0,slow=0,shotOwner='P',sel=0,left=[999,3,2,1,1,1],stars=0,amb=[],streaks=[],birds=[],eq=0,bolt=0,boltX=0,boltT=4;
+    shake=0,flash=0,slow=0,shotOwner='P',sel=0,left=[999,2,3,1,1,2],stars=0,amb=[],streaks=[],birds=[],eq=0,bolt=0,boltX=0,boltT=4,impactBolts=[];
 const clouds=[{x:100,y:90,r:26,s:10},{x:420,y:60,r:20,s:7},{x:700,y:110,r:30,s:13}];
 const catP={a:-2.4,ta:-2.4,rt:0},catE={a:-2.4,ta:-2.4,rt:0},REST=-2.4,COCK=-3.9;
 try{best=+localStorage.getItem('tks_best')||0}catch(e){}
 const rnd=(a,b)=>a+Math.random()*(b-a);
 
 /* ===== SES ===== */
-let AC=null,NB=null,master=null,musicBus=null,sfxBus=null,musicOn=true,sfxOn=true,volumeLevel=.6,mstep=0,nextT=0,musicTimer=null;
-let controlMode='stick',stick=null,stickAim={vx:570,vy:-420};
-try{controlMode=localStorage.getItem('tks_control')||'stick';musicOn=localStorage.getItem('tks_music')!=='false';sfxOn=localStorage.getItem('tks_sfx')!=='false';volumeLevel=Math.max(0,Math.min(1,Number(localStorage.getItem('tks_volume')??.6)))}catch(e){}
+let AC=null,NB=null,master=null,musicBus=null,sfxBus=null,musicOn=true,sfxOn=true,volumeLevel=.6,mstep=0,nextT=0,musicTimer=null,enemyAmmoBag=[],lastEnemyAmmo=-1;
+try{musicOn=localStorage.getItem('tks_music')!=='false';sfxOn=localStorage.getItem('tks_sfx')!=='false';volumeLevel=Math.max(0,Math.min(1,Number(localStorage.getItem('tks_volume')??.6)))}catch(e){}
 function ensureAudio(){
- if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.82;musicBus=AC.createGain();sfxBus=AC.createGain();musicBus.connect(master);sfxBus.connect(master);const comp=AC.createDynamicsCompressor();comp.threshold.value=-22;comp.knee.value=24;comp.ratio.value=3;master.connect(comp);comp.connect(AC.destination);applyAudioSettings();NB=AC.createBuffer(1,AC.sampleRate*.6,AC.sampleRate);
+ if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.42;musicBus=AC.createGain();sfxBus=AC.createGain();musicBus.connect(master);sfxBus.connect(master);master.connect(AC.destination);applyAudioSettings();NB=AC.createBuffer(1,AC.sampleRate*.6,AC.sampleRate);
   const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nextT=AC.currentTime+.05;musicTimer=setInterval(musicTick,40);AC.onstatechange=()=>{if(AC&&AC.state==='running'&&musicOn){nextT=AC.currentTime+.05;musicTick()}}}catch(e){}}
  if(AC&&AC.state==='suspended')AC.resume().then(()=>{if(musicOn){nextT=AC.currentTime+.05;musicTick()}}).catch(()=>{});
 }
 function tone(f,d,type,v,t,bus='sfx'){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(bus==='music'?(musicBus||master||AC.destination):(sfxBus||master||AC.destination));o.start(t);o.stop(t+d+.02)}
 function sweep(f1,f2,d,type,v){if(!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(sfxBus||master||AC.destination);o.start(t);o.stop(t+d+.02)}
-function noiseAt(t,d,v,f,ft){if(!AC||!sfxOn)return;const s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;fl.type=ft||'lowpass';fl.frequency.value=Math.min(f,1100);fl.Q.value=.45;g.gain.setValueAtTime(v*.075,t);g.gain.exponentialRampToValueAtTime(.0005,t+d);s.connect(fl);fl.connect(g);g.connect(sfxBus||master||AC.destination);s.start(t,rnd(0,.3),d)}
+function noiseAt(t,d,v,f,ft){if(!AC||!sfxOn)return;const s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;fl.type=ft||'lowpass';fl.frequency.value=Math.min(f,1100);fl.Q.value=.45;g.gain.setValueAtTime(v*.025,t);g.gain.exponentialRampToValueAtTime(.0005,t+d);s.connect(fl);fl.connect(g);g.connect(sfxBus||master||AC.destination);s.start(t,rnd(0,.3),d)}
 function noise(d,v,f,ft){if(AC)noiseAt(AC.currentTime,d,v,f,ft)}
 const PEN=[48,50,53,55,57,60,62,65,67,69],mf=m=>440*Math.pow(2,(m-69)/12);
 const MEL=[0,-1,2,-1,4,-1,2,-1,5,-1,4,-1,2,-1,0,-1,0,-1,2,-1,4,-1,7,-1,5,-1,4,-1,2,-1,-1,-1],ROOT=[36,36,33,35];
-function drum(t,f,v){const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(35,f*.55),t+.32);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0005,t+.42);o.connect(g);g.connect(musicBus||master||AC.destination);o.start(t);o.stop(t+.44)}
-function sched(s,t){const bar=Math.floor(s/32)%4,st=s%32,m=MEL[st];if(m>=0){tone(mf(PEN[m]-12),.72,'sine',.14,t,'music');tone(mf(PEN[m]),.48,'triangle',.055,t+.025,'music')}if(st===0||st===16)tone(mf(ROOT[bar]-12),1.8,'sine',.12,t,'music');if(st===0)drum(t,62,.10)}
+function drum(t,f,v){}
+function sched(s,t){const bar=Math.floor(s/32)%4,st=s%32,m=MEL[st];if(m>=0){tone(mf(PEN[m]-12),.95,'sine',.025,t,'music');tone(mf(PEN[m]),.72,'sine',.012,t+.035,'music')}if(st===0||st===16)tone(mf(ROOT[bar]-12),1.5,'sine',.018,t,'music')}
 function musicTick(){if(!AC||AC.state!=='running')return;if(!musicOn){nextT=AC.currentTime;return}const sd=.34;while(nextT<AC.currentTime+.25){sched(mstep%128,nextT);nextT+=sd;mstep++}}
-function applyAudioSettings(){if(!AC||!musicBus||!sfxBus)return;musicBus.gain.setTargetAtTime(musicOn?volumeLevel*.9:0,AC.currentTime,.04);sfxBus.gain.setTargetAtTime(sfxOn?volumeLevel*.7:0,AC.currentTime,.04)}
+function applyAudioSettings(){if(!AC||!musicBus||!sfxBus)return;musicBus.gain.setTargetAtTime(musicOn?volumeLevel*.55:0,AC.currentTime,.12);sfxBus.gain.setTargetAtTime(sfxOn?volumeLevel*.42:0,AC.currentTime,.12)}
 function saveSetting(k,v){try{localStorage.setItem(k,String(v))}catch(e){}}
 const settingsBtn=document.getElementById('settingsBtn'),settingsPanel=document.getElementById('settingsPanel');
-const controlStickBtn=document.getElementById('controlStick'),controlDragBtn=document.getElementById('controlDrag');
 const sfxToggle=document.getElementById('sfxToggle'),musicToggle=document.getElementById('musicToggle'),volumeRange=document.getElementById('volumeRange'),volumeValue=document.getElementById('volumeValue');
-const touchControls=document.getElementById('touchControls'),aimPad=document.getElementById('aimPad'),aimKnob=document.getElementById('aimKnob'),fireTouch=document.getElementById('fireTouch');
-function syncTouchControls(){const show=mode==='aim'&&controlMode==='stick'&&!settingsPanel.classList.contains('open');touchControls.classList.toggle('active',show)}
-function refreshSettingsUI(){controlStickBtn.classList.toggle('active',controlMode==='stick');controlDragBtn.classList.toggle('active',controlMode==='drag');sfxToggle.textContent=sfxOn?'Açık':'Kapalı';sfxToggle.classList.toggle('active',sfxOn);musicToggle.textContent=musicOn?'Açık':'Kapalı';musicToggle.classList.toggle('active',musicOn);volumeRange.value=Math.round(volumeLevel*100);volumeValue.textContent=Math.round(volumeLevel*100)+'%';mmus.textContent='Müzik: '+(musicOn?'Açık':'Kapalı');syncTouchControls()}
+function syncTouchControls(){}
+function refreshSettingsUI(){sfxToggle.textContent=sfxOn?'Açık':'Kapalı';sfxToggle.classList.toggle('active',sfxOn);musicToggle.textContent=musicOn?'Açık':'Kapalı';musicToggle.classList.toggle('active',musicOn);volumeRange.value=Math.round(volumeLevel*100);volumeValue.textContent=Math.round(volumeLevel*100)+'%';mmus.textContent='Müzik: '+(musicOn?'Açık':'Kapalı');syncTouchControls()}
 function setMusicEnabled(v){musicOn=v;saveSetting('tks_music',musicOn);ensureAudio();if(musicOn&&AC&&AC.state==='running'){nextT=AC.currentTime+.05;musicTick()}applyAudioSettings();refreshSettingsUI()}
-aimPad.addEventListener('pointerdown',e=>{if(mode!=='aim'||controlMode!=='stick')return;e.preventDefault();ensureAudio();stick={id:e.pointerId};aimPad.setPointerCapture(e.pointerId);updateStickAim(e.clientX,e.clientY)});
-aimPad.addEventListener('pointermove',e=>{if(stick&&stick.id===e.pointerId){e.preventDefault();updateStickAim(e.clientX,e.clientY)}});
-aimPad.addEventListener('pointerup',e=>{if(stick&&stick.id===e.pointerId)stick=null});
-aimPad.addEventListener('pointercancel',e=>{if(stick&&stick.id===e.pointerId)stick=null});
-fireTouch.addEventListener('click',()=>{if(mode==='aim'&&controlMode==='stick'){ensureAudio();firePlayer(stickAim)}});
 settingsBtn.onclick=()=>{settingsPanel.classList.toggle('open');syncTouchControls()};
 document.getElementById('settingsClose').onclick=()=>{settingsPanel.classList.remove('open');syncTouchControls()};
-controlStickBtn.onclick=()=>{controlMode='stick';saveSetting('tks_control',controlMode);stick=null;refreshSettingsUI()};
-controlDragBtn.onclick=()=>{controlMode='drag';saveSetting('tks_control',controlMode);stick=null;refreshSettingsUI()};
 sfxToggle.onclick=()=>{sfxOn=!sfxOn;saveSetting('tks_sfx',sfxOn);applyAudioSettings();refreshSettingsUI()};
 musicToggle.onclick=()=>setMusicEnabled(!musicOn);
 volumeRange.oninput=()=>{volumeLevel=Number(volumeRange.value)/100;saveSetting('tks_volume',volumeLevel);applyAudioSettings();refreshSettingsUI()};
@@ -131,8 +106,6 @@ mmus.onclick=()=>setMusicEnabled(!musicOn);
 refreshSettingsUI();
 settingsBtn.onclick=()=>settingsPanel.classList.toggle('open');
 document.getElementById('settingsClose').onclick=()=>settingsPanel.classList.remove('open');
-controlStickBtn.onclick=()=>{controlMode='stick';saveSetting('tks_control',controlMode);refreshSettingsUI();stick=null};
-controlDragBtn.onclick=()=>{controlMode='drag';saveSetting('tks_control',controlMode);refreshSettingsUI();stick=null};
 sfxToggle.onclick=()=>{sfxOn=!sfxOn;saveSetting('tks_sfx',sfxOn);applyAudioSettings();refreshSettingsUI()};
 musicToggle.onclick=()=>{ensureAudio();musicOn=!musicOn;saveSetting('tks_music',musicOn);applyAudioSettings();refreshSettingsUI()};
 volumeRange.oninput=()=>{volumeLevel=Number(volumeRange.value)/100;saveSetting('tks_volume',volumeLevel);applyAudioSettings();refreshSettingsUI()};
@@ -167,7 +140,7 @@ function initAmb(){
 function startLevel(){
  const L=LV[lvl];cP=makeCastle('P',L.map,1);cE=makeCastle('E',L.map,L.hp);warriors=cP.ws.concat(cE.ws);
  shots=L.shots;pr=[];gt=[];drag=null;parts=[];after=null;afterT=0;ended=false;mode='aim';sel=0;eq=0;
- left=[999,2+Math.min(lvl,3),1+Math.min(lvl,3),1+Math.min(Math.floor(lvl/2),2),1+Math.min(Math.floor(lvl/3),2),1+Math.min(Math.floor(lvl/2),2)];catP.ta=catE.ta=catP.a=catE.a=REST;shake=0;flash=0;slow=0;
+ left=[999,2+Math.min(lvl,2),3+Math.min(lvl,2),1+Math.min(Math.floor(lvl/3),1),1+Math.min(Math.floor(lvl/4),1),2+Math.min(lvl,2)];enemyAmmoBag=[];lastEnemyAmmo=-1;impactBolts=[];catP.ta=catE.ta=catP.a=catE.a=REST;shake=0;flash=0;slow=0;
  banner='Bölüm '+(lvl+1)+': '+L.name;bannerT=2.6;initAmb();syncTouchControls();
 }
 function newGame(){lvl=0;score=0;startLevel()}
@@ -191,15 +164,13 @@ function toWorld(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.lef
 function launchVec(d){const dx=d.sx-d.cx,dy=d.sy-d.cy,dist=Math.hypot(dx,dy);if(dist<18)return null;const sp=Math.min(dist,220)*3.1;return{vx:dx/dist*sp,vy:dy/dist*sp}}
 function btnX(i){return 35+i*150}
 function firePlayer(v){if(!v||mode!=='aim'||shots<=0)return;shots--;if(left[sel]<900)left[sel]--;fire('P',v.vx,v.vy,sel);if(left[sel]<=0)sel=0}
-function updateStickAim(clientX,clientY){const r=aimPad.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,rad=r.width*.34;let dx=clientX-cx,dy=clientY-cy,dist=Math.hypot(dx,dy);if(dist>rad){dx=dx/dist*rad;dy=dy/dist*rad;dist=rad}aimKnob.style.transform='translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px))';const mag=Math.hypot(dx,dy);if(mag>=2){const power=460+(dist/rad)*220;stickAim={vx:dx/mag*power,vy:dy/mag*power}}}
 cv.addEventListener('pointerdown',e=>{if(mode!=='aim'||settingsPanel.classList.contains('open'))return;ensureAudio();const p=toWorld(e);
  if(p.y>WH-62){for(let i=0;i<AM.length;i++)if(p.x>btnX(i)&&p.x<btnX(i)+140&&left[i]>0){sel=i;if(AC)tone(520,.09,'sine',.035,AC.currentTime)}return}
- if(controlMode==='stick')return;
- if(controlMode==='drag'&&p.y<WH-62){drag={sx:p.x,sy:p.y,cx:p.x,cy:p.y};cv.setPointerCapture(e.pointerId)}
+ if(p.y<WH-62){drag={sx:p.x,sy:p.y,cx:p.x,cy:p.y};cv.setPointerCapture(e.pointerId)}
 });
 cv.addEventListener('pointermove',e=>{if(!drag)return;const p=toWorld(e);drag.cx=p.x;drag.cy=p.y});
-cv.addEventListener('pointerup',e=>{if(stick&&stick.id===e.pointerId){stick=null;return}if(!drag)return;const v=launchVec(drag);drag=null;firePlayer(v)});
-cv.addEventListener('pointercancel',e=>{if(stick&&stick.id===e.pointerId)stick=null;drag=null});
+cv.addEventListener('pointerup',e=>{if(!drag)return;const v=launchVec(drag);drag=null;firePlayer(v)});
+cv.addEventListener('pointercancel',e=>{drag=null});
 
 /* ===== PARÇACIK VE YIKIM ===== */
 function mk(x,y,vx,vy,life,col,r,grow,grav,kind){parts.push({x,y,vx,vy,life,max:life,col,r,grow,grav,kind:kind||0,rot:rnd(0,6),vr:rnd(-8,8)})}
@@ -214,6 +185,7 @@ function shatter(b,ix,iy,pw){
 }
 function hurt(b,amt,ix,iy,pw){b.hp-=amt;if(b.hp<=0)shatter(b,ix,iy,pw);else{dust(b.x+CW/2,b.y+CH/2,1);for(let i=0;i<3;i++)mk(b.x+rnd(0,CW),b.y+rnd(0,CH),rnd(-60,60),rnd(-90,-20),rnd(.4,.8),COL[b.t],rnd(1.5,2.5),0,500,1)}}
 function detach(b,vx,vy){if(b.st!=='solid')return;b.st='falling';b.vx=vx;b.vy=vy;b.vr=rnd(-1.5,1.5);dust(b.x+CW/2,b.y+CH,1)}
+function addLightningStrike(x,y){const pts=[{x,y:0}];let px=x,py=0;while(py<y-5){py=Math.min(y-5,py+rnd(18,34));px=x+rnd(-26,26);pts.push({x:px,y:py})}pts.push({x,y});impactBolts.push({pts,life:.42});flash=Math.max(flash,.22);shake=Math.max(shake,7);for(let i=0;i<14;i++)mk(x+rnd(-8,8),y+rnd(-8,8),rnd(-170,170),rnd(-220,30),rnd(.2,.45),'#fff8b0',rnd(2,4),-4,200)}
 function explode(x,y,A){
  slow=Math.max(slow,.38);const am=AM[A];
  for(const c of[cP,cE])for(const b of c.list){
@@ -223,13 +195,14 @@ function explode(x,y,A){
  }
  for(const w of warriors)if(w.st==='stand'&&Math.hypot(w.x-x,w.y-16-y)<am.R+14){w.st='fall';w.vx=(w.x-x)*4;w.vy=-200;w.vr=w.side==='P'?-5:5;sweep(700,200,.4,'sine',.06)}
  if(A===4){
+  addLightningStrike(x,y);
   const chain=cP.list.concat(cE.list).filter(b=>b.st==='solid'&&Math.hypot(b.x+CW/2-x,b.y+CH/2-y)<135).sort((a,b)=>Math.hypot(a.x+CW/2-x,a.y+CH/2-y)-Math.hypot(b.x+CW/2-x,b.y+CH/2-y)).slice(0,3);
   for(const b of chain){hurt(b,.75,x,y,180);for(let k=0;k<4;k++)mk(b.x+CW/2,b.y+CH/2,rnd(-90,90),rnd(-120,20),.25,'#ffe66d',2,-2,0)}
  }
- for(let i=0;i<26;i++)mk(x,y,rnd(-260,260),rnd(-300,40),rnd(.4,.9),A===1?'#ffb030':'#ffd860',rnd(2,4),-3,300);
+ if(A===1){for(let i=0;i<30;i++)mk(x,y,rnd(-190,190),rnd(-250,20),rnd(.35,.8),Math.random()<.5?'#ff7a18':'#ffd45a',rnd(2,5),-2,240)}else if(A===3){for(let i=0;i<42;i++)mk(x,y,rnd(-300,300),rnd(-330,30),rnd(.45,1),Math.random()<.5?'#c08aff':'#aaa4bd',rnd(2,5),-3,360)}else if(A===4){for(let i=0;i<22;i++)mk(x,y,rnd(-210,210),rnd(-260,10),rnd(.3,.7),'#fff6a0',rnd(2,4),-3,180)}else if(A===2||A===5){for(let i=0;i<18;i++)mk(x,y,rnd(-220,220),rnd(-240,10),rnd(.3,.65),AM[A].c,rnd(2,4),-3,260)}else{for(let i=0;i<20;i++)mk(x,y,rnd(-180,180),rnd(-230,20),rnd(.4,.8),'#d7dbe2',rnd(2,4),-3,300)}
  for(let i=0;i<12;i++)mk(x,y,rnd(-90,90),rnd(-100,-10),rnd(.9,1.7),'rgba(70,65,70,.55)',rnd(8,12),18,-25);
  mk(x,y,0,0,.3,A===1?'#ff9a30':'#fff3b0',12,100,0);
- shake=Math.max(shake,A===1?8:5);sweep(105,42,.46,'sine',.20);noise(.22,.11,520,'lowpass');vib(18);
+ shake=Math.max(shake,A===3?11:A===4?8:A===1?6:3);sweep(125,55,.32,'sine',.075);noise(.16,.035,420,'lowpass');vib(A===3?28:14);
 }
 
 /* ===== ATIŞ ===== */
@@ -254,7 +227,10 @@ function enemyFire(){
  }
  if(!best||best.miss>95){mode='aim';return}
  const spread=1-L.acc,aimAngle=best.angle+rnd(-1,1)*spread*.035,aimSpeed=Math.min(680,best.speed*(1+rnd(-1,1)*spread*.025));
- fire('E',-aimSpeed*Math.cos(aimAngle),-aimSpeed*Math.sin(aimAngle),Math.random()<Math.min(.35,lvl*.04)?1:0);
+ if(!enemyAmmoBag.length){const stock=[0,0,1,2,2,5];if(lvl>=1)stock.push(1);if(lvl>=2)stock.push(3);if(lvl>=3)stock.push(4);if(lvl>=5)stock.push(5);enemyAmmoBag=stock.sort(()=>Math.random()-.5)}
+ if(enemyAmmoBag.length>1&&enemyAmmoBag[enemyAmmoBag.length-1]===lastEnemyAmmo)enemyAmmoBag.unshift(enemyAmmoBag.pop());
+ const enemyAmmo=enemyAmmoBag.pop();lastEnemyAmmo=enemyAmmo;
+ fire('E',-aimSpeed*Math.cos(aimAngle),-aimSpeed*Math.sin(aimAngle),enemyAmmo);
 }
 function afterShot(owner){
  if(ended)return;mode='resolving';
@@ -285,7 +261,7 @@ function update(dt0){
    if(p.y>=GY-2){p.y=GY-2;p.vy*=-.25;p.vx*=.6;p.vr*=.5;if(Math.abs(p.vy)<25){p.vy=0;p.vx=0;p.vr=0}}p.life-=dt}
   else{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=p.grav*dt;p.life-=dt;p.r+=p.grow*dt;p.rot+=p.vr*dt}}
  parts=parts.filter(p=>p.life>0&&(p.k===2||p.r>0));if(parts.length>800)parts.splice(0,parts.length-800);
- for(const g of gt)g.life-=dt0;gt=gt.filter(g=>g.life>0);
+ for(const g of gt)g.life-=dt0;gt=gt.filter(g=>g.life>0);for(const b of impactBolts)b.life-=dt0;impactBolts=impactBolts.filter(b=>b.life>0);
  if(after){afterT-=dt0;if(afterT<=0){const f=after;after=null;f()}}
  for(const cat of[catP,catE]){if(cat.rt>0){cat.rt-=dt;if(cat.rt<=0)cat.ta=REST}cat.a+=(cat.ta-cat.a)*Math.min(1,dt*(cat.rt>0?22:7))}
  const lv=drag&&launchVec(drag);
@@ -375,6 +351,7 @@ function drawWeather(){
   else if(L.wx==='ember'){ctx.fillStyle='rgba(255,'+Math.floor(110+a.p*20)+',40,.85)';ctx.fillRect(a.x,a.y,2,2)}
  }
  if(bolt>0){ctx.strokeStyle='rgba(240,245,255,'+bolt*1.6+')';ctx.lineWidth=3;ctx.beginPath();let x=boltX,y=0;ctx.moveTo(x,y);while(y<GY-60){x+=rnd(-22,22);y+=rnd(22,44);ctx.lineTo(x,y)}ctx.stroke()}
+ for(const b of impactBolts){ctx.save();ctx.globalAlpha=Math.min(1,b.life/.12);ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#fffde0';ctx.shadowColor='#ffe66d';ctx.shadowBlur=18;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(b.pts[0].x,b.pts[0].y);for(let i=1;i<b.pts.length;i++)ctx.lineTo(b.pts[i].x,b.pts[i].y);ctx.stroke();ctx.strokeStyle='#fff';ctx.shadowBlur=8;ctx.lineWidth=1.8;ctx.stroke();ctx.restore()}
 }
 function drawCell(b,ex){
  const w=CW,h=CH,t=b.t;
@@ -455,7 +432,7 @@ function drawPath(x,y,vx,vy){
   if(i%4===0){ctx.fillStyle='rgba(255,255,255,'+(1-i/120)*.85+')';ctx.beginPath();ctx.arc(x,y,3-i*.02,0,6.283);ctx.fill()}}
 }
 function integrity(c){let s=0;for(const b of c.list)if(b.st==='solid')s++;return s/c.list.length}
-function drawVirtualControls(){}
+
 function drawHUD(){
  const L=LV[lvl];
  ctx.fillStyle='rgba(8,6,10,.55)';rr(8,8,WW-16,34,8);ctx.fill();
@@ -469,7 +446,7 @@ function drawHUD(){
   ctx.strokeStyle=AM[i].c;ctx.lineWidth=2;ctx.stroke();ctx.fillStyle=AM[i].c;ctx.beginPath();ctx.arc(x+17,y+21,7,0,6.283);ctx.fill();
   ctx.fillStyle=on?'#2a1808':'#f3e9d2';ctx.font='bold 13px sans-serif';ctx.textAlign='left';ctx.fillText(AM[i].n,x+30,y+15);ctx.font='12px sans-serif';ctx.fillText(left[i]>900?'sınırsız':'x'+left[i],x+30,y+31);ctx.globalAlpha=1}
  ctx.textAlign='center';
- if(mode==='aim'&&!drag){ctx.font='13px sans-serif';ctx.fillStyle='rgba(255,255,255,.8)';ctx.fillText(controlMode==='stick'?'Joystick ile nişan al · ATEŞ ET düğmesine bas':'Ekranda geri çekip bırak: fırlat',WW/2,WH-64)}
+ if(mode==='aim'&&!drag){ctx.font='13px sans-serif';ctx.fillStyle='rgba(255,255,255,.8)';ctx.fillText('Ekranda geri çekip bırak: fırlat',WW/2,WH-64)}
  if(banner){ctx.font='bold 32px sans-serif';ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillText(banner,WW/2+2,WH*.3+2);ctx.fillStyle='#ffe28a';ctx.fillText(banner,WW/2,WH*.3)}
  ctx.textAlign='left';
 }
@@ -491,12 +468,12 @@ function draw(){
  for(const p of pr){const A=AM[p.ai];ctx.fillStyle='#22222a';ctx.beginPath();ctx.arc(p.x,p.y,8,0,6.283);ctx.fill();ctx.fillStyle=A.c;ctx.beginPath();ctx.arc(p.x-2,p.y-2,4,0,6.283);ctx.fill()}
  drawWeather();
  if(flash>0){ctx.fillStyle='rgba(255,255,255,'+flash*.5+')';ctx.fillRect(-20,-20,WW+40,WH+40)}
- drawVirtualControls();drawHUD();
+ drawHUD();
 }
 let last=performance.now();
 function loop(now){const dt=Math.min((now-last)/1000,.033);last=now;update(dt);draw();requestAnimationFrame(loop)}
 cP=makeCastle('P',LV[0].map,1);cE=makeCastle('E',LV[0].map,1);warriors=cP.ws.concat(cE.ws);initAmb();
-showMenu('Taş Kale Savaşı','Ayarlar bölümünden 360° joystick veya sürükle-bırak kontrolünü seçebilirsin. Düşman kalesinin altın tepesini düşür. En iyi skor: '+best,'Başla');
+showMenu('Taş Kale Savaşı','Nişan almak için ekranda geri çekip bırak. Her mühimmatın farklı gücü ve etkisi var. Düşman kalesinin altın tepesini düşür. En iyi skor: '+best,'Başla');
 requestAnimationFrame(loop);
 </script>
 </body>
