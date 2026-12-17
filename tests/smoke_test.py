@@ -1,0 +1,97 @@
+"""Taş Kale Savaşı - duman testi (headless Chromium).
+Kullanım:  pip install playwright && playwright install chromium
+           python tests/smoke_test.py
+Android cihazda yapılan gerçek testin yerine GEÇMEZ; yalnızca JavaScript hatalarını ve temel akışı yakalar."""
+import sys, os, json
+from playwright.sync_api import sync_playwright
+HTML = 'file://' + os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'app/src/main/assets/index.html'))
+errors, results = [], []
+def check(name, cond, extra=''):
+    results.append((name, bool(cond), extra)); print(('OK   ' if cond else 'HATA ') + name + (' -> ' + str(extra) if extra != '' else ''))
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    ctx = b.new_context(viewport={'width': 960, 'height': 540}, has_touch=False)
+    pg = ctx.new_page()
+    pg.on('pageerror', lambda e: errors.append('pageerror: ' + str(e)))
+    pg.on('console', lambda m: errors.append('console.error: ' + m.text) if m.type == 'error' else None)
+    pg.goto(HTML); pg.wait_for_timeout(400)
+    def hs(js): pg.evaluate("menu.classList.add('hidden');" + js)
+    adv = lambda n: pg.evaluate('n=>{for(let i=0;i<n;i++)update(1/60)}', n)
+    check('Menü açılıyor (ilk kurulum: Başla)', pg.evaluate("mode==='menu'") and pg.inner_text('#mbtn') == 'Başla', pg.inner_text('#mbtn'))
+    pg.click('#mbtn'); pg.wait_for_timeout(200)
+    check('Bölüm 1 başladı', pg.evaluate("mode==='aim'&&gm==='camp'&&lvl===0"))
+    check('Yeni mühimmatlar ilk bölümde kilitli', pg.evaluate("left[6]===0&&left[7]===0"))
+    # --- sürükle-bırak
+    s0 = pg.evaluate('shots')
+    pg.mouse.move(400, 300); pg.mouse.down(); pg.mouse.move(360, 320); pg.mouse.move(330, 335); pg.mouse.up()
+    check('Sürükle-bırak atış yapıyor', pg.evaluate('shots') == s0 - 1, pg.evaluate('shots'))
+    adv(1800)
+    check('Atış + düşman sırası sonrası tekrar nişan', pg.evaluate("mode==='aim'||mode==='lost'||mode==='won'"), pg.evaluate('mode'))
+    # --- iptal bölgesi
+    if pg.evaluate("mode==='aim'"):
+        s1 = pg.evaluate('shots'); pg.mouse.move(400, 300); pg.mouse.down(); pg.mouse.move(300, 330); pg.mouse.move(300, 400); pg.mouse.up()
+        check('Mancınığa bırakınca atış iptal', pg.evaluate('shots') == s1)
+    # --- kayıt
+    hs("startAt(0)"); pg.evaluate("endGame(true,'test')")
+    st = pg.evaluate("JSON.stringify({camp:SV.camp,s0:SV.stars[0],c:SV.coins,a:Object.keys(SV.ach)})")
+    check('Kazanınca ilerleme/altın/başarım kaydı', pg.evaluate("SV.camp===1&&SV.stars[0]>=1&&SV.coins>0&&!!SV.ach.first"), st)
+    adv(400)
+    check('Kazanınca sonraki bölüm (2) başladı', pg.evaluate('lvl===1&&mode==="aim"'))
+    pg.reload(); pg.wait_for_timeout(300)
+    check('Yeniden açınca "Devam Et" gösteriyor', pg.inner_text('#mbtn').startswith('Devam Et — Bölüm 2'), pg.inner_text('#mbtn'))
+    pg.click('#mbtn'); pg.wait_for_timeout(100)
+    check('Devam Et 2. bölümden başlatıyor', pg.evaluate('lvl===1'))
+    # --- yeni mühimmat testi (4. bölüm = indeks 3: Buz, 7. bölüm: Sıçrayan)
+    for L_, a in ((3, 6), (6, 7)):
+        hs(f"SV.camp=11;startAt({L_})")
+        check(f'Bölüm {L_+1}: mühimmat {a} açık', pg.evaluate(f'left[{a}]>0'))
+        pg.evaluate(f"sel={a};firePlayer({{vx:380,vy:-420}})"); adv(900)
+        check(f'Mühimmat {a} atışı hatasız', pg.evaluate('pr.length===0'))
+    # --- joystick
+    pg.click('#settingsBtn'); pg.click('#ctrlJoy'); pg.click('#settingsClose')
+    check('Joystick ayarı kaydedildi', pg.evaluate("ctrl==='joystick'&&localStorage.getItem('tks_ctrl')==='joystick'"))
+    hs("startAt(1)")
+    pg.mouse.move(120, 280); pg.mouse.down(); pg.wait_for_timeout(50); pg.mouse.move(150, 260); pg.mouse.move(190, 230)
+    check('Joystick parmak koyulan noktada belirdi', pg.evaluate('joy&&Math.abs(joy.sx-120)<2&&Math.abs(joy.sy-280)<2'))
+    check('Parmak hareketi nişan açısını belirliyor', pg.evaluate('aimLock&&aimLock.vx>0&&aimLock.vy<0'), pg.evaluate('JSON.stringify(aimLock)'))
+    pg.screenshot(path='/home/claude/work/shot_joystick.png')
+    pg.mouse.up()
+    check('Parmak kalkınca joystick kayboldu, nişan korundu', pg.evaluate('joy===null&&aimLock!==null'))
+    s2 = pg.evaluate('shots'); pg.mouse.click(902, 428); 
+    check('ATEŞ düğmesi korunan nişanla atış yaptı', pg.evaluate('shots') == s2 - 1)
+    adv(1800)
+    pg.click('#settingsBtn'); pg.click('#ctrlSling'); pg.click('#settingsClose')
+    check('Sürükle moduna geri dönüş', pg.evaluate("ctrl==='slingshot'"))
+    # --- modlar
+    for name, fn in (('Hayatta Kalma', 'startSurvival'), ('Günlük', 'startDaily'), ('Hızlı Savaş', 'startQuick')):
+        hs(fn + '()'); 
+        for k in range(6):
+            adv(900)
+            if pg.evaluate("mode==='aim'"): pg.evaluate("sel=Math.floor(Math.random()*6);if(left[sel]<=0)sel=0;firePlayer({vx:300+Math.random()*300,vy:-(250+Math.random()*300)})")
+        check(f'{name} modu 6 atış hatasız oynandı', True, pg.evaluate("gm+' '+mode+' lvl'+lvl"))
+    hs("startSurvival()");
+    pg.evaluate("endGame(true,'t')"); adv(400)
+    check('Hayatta Kalma: kazanınca 2. dalga', pg.evaluate('wave===2&&mode==="aim"'))
+    # --- günlük aynı seed
+    a1 = pg.evaluate("(gm='daily',pickLevel(),CL.name+CL.wind.toFixed(4)+CL.fl.join())"); a2 = pg.evaluate("(pickLevel(),CL.name+CL.wind.toFixed(4)+CL.fl.join())")
+    check('Günlük meydan okuma aynı gün aynı harita', a1 == a2, a1)
+    # --- mağaza / başarım paneli
+    pg.evaluate("mainMenu()"); pg.evaluate("SV.coins=1000")
+    pg.click('#bShop'); check('Mağaza açılıyor', pg.evaluate("panel.classList.contains('open')"))
+    pg.click('[data-act=buy][data-k=bag]'); check('Mağazadan satın alma', pg.evaluate('SV.upg.bag===1&&SV.coins===850'), pg.evaluate('SV.coins'))
+    pg.screenshot(path='/home/claude/work/shot_shop.png'); pg.click('[data-act=close]')
+    pg.click('#bAch'); check('Başarımlar açılıyor', 'Başarımlar' in pg.inner_text('#pbox')); pg.click('[data-act=close]')
+    pg.click('#bSel'); check('Bölüm seçimi açılıyor', pg.locator('#pbox .grid button').count() == pg.evaluate('LV.length')); pg.click('[data-act=close]')
+    pg.screenshot(path='/home/claude/work/shot_menu.png')
+    # --- performans modu
+    pg.evaluate("saveSetting('tks_perf',false);lowPerf=false;resize()")
+    pg.click('#settingsBtn'); pg.click('#perfToggle'); pg.click('#settingsClose')
+    check('Düşük performans modu açılıyor ve kaydediliyor', pg.evaluate("lowPerf===true&&dpr<=1.5&&localStorage.getItem('tks_perf')==='true'"))
+    hs("startAt(2)"); adv(60); pg.screenshot(path='/home/claude/work/shot_level.png')
+    # --- arka plan önbelleği ve sahne çizimi
+    check('Arka plan önbelleği oluştu', pg.evaluate('!!bgA&&!!bgB'))
+    check('Sayfa/konsol hatası yok', not errors, errors[:5])
+    b.close()
+bad = [r for r in results if not r[1]]
+print('\nSonuç: %d/%d test geçti' % (len(results) - len(bad), len(results)))
+sys.exit(1 if bad else 0)

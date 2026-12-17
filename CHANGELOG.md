@@ -2,6 +2,20 @@
 
 Projede yapılan önemli değişiklikler en yeniden eskiye doğru buraya yazılır. Her kayıt mümkünse tarih, değişiklik, etkilenen dosyalar ve test sonucunu içermelidir.
 
+## 2026-12-17 (dal: feature/progression-modes-ammo-perf)
+- **İlerleme:** Kampanya ilerlemesi, bölüm yıldızları, altın, mağaza yükseltmeleri ve başarımlar `localStorage` içinde (`tks_save_v2`) kaydedilir. Menüde "Devam Et", "Bölüm Seç", "Yeni Kampanya".
+- **Modlar:** Hayatta Kalma (sonsuz dalga), Günlük Meydan Okuma (tarihe bağlı sabit harita), Hızlı Savaş (rastgele).
+- **Mühimmat:** Yeni `Buz` (bloğu dondurur, sonraki hasar x1.6; 4. bölümde açılır) ve `Sıçrayan` (yerde 2 kez sekip patlar; 7. bölümde açılır). Mevcut 6 mühimmat değişmedi.
+- **Düşman AI:** 5 kişilik (Dengeli, Nişancı, Topçu, Çılgın, Sinsi); uyarlanabilir zorluk (kaybedince kolaylaşır, üst üste 3 yıldızda sertleşir); orta sütun engeli için yörünge hesabı.
+- **Çevre:** Orta sütun engeli (4. bölümden itibaren), her atıştan sonra değişen rüzgâr.
+- **Kontrol:** Güç göstergesi; isteğe bağlı dinamik joystick + ATEŞ düğmesi (Ayarlar > Kontrol). Varsayılan hâlâ sürükle-bırak.
+- **Müzik:** Bölüme göre anahtar/tempo, gece bölümlerinde minör, savaş sırasında davul/hi-hat, az atış kalınca gerilim katmanı.
+- **Performans:** Arka plan önbelleğe alındı, blok gradientleri önbellekte, DPR üst sınırı, "Düşük performans modu" ayarı (4 çekirdek ve altı cihazlarda otomatik).
+- **Android:** `MainActivity` içine `onPause/onResume/onDestroy`; JS tarafında `visibilitychange` ile ses durdurma; `??` operatörü kaldırıldı (eski WebView uyumluluğu); sayfa başlığı düzeltildi; küçük ekran menü düzeni.
+- Dosyalar: `app/src/main/assets/index.html`, `MainActivity.java`, `tests/smoke_test.py` (yeni).
+- Test: Headless Chromium'da 32 otomatik test geçti (`python tests/smoke_test.py`); kare süresi ölçümü orijinale göre ~%30 daha hızlı (masaüstü, telefon değil). **Gerçek Android cihazda test EDİLMEDİ.** Test APK'sı Gradle yerine elle derlendi.
+- İmzalama anahtarlarına, GitHub Secrets'a ve yayın iş akışlarına dokunulmadı.
+
 ## 2026-12-16
 - AI'lar arasında ortak çalışma hafızası oluşturmak için `PROJECT_CONTEXT.md`, `CHANGELOG.md` ve `NEXT_TASKS.md` dosyaları eklendi.
 - Mevcut oyun ve Android kaynak kodlarına bu kayıt kapsamında müdahale edilmedi.

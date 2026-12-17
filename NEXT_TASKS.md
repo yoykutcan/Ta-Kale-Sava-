@@ -3,18 +3,17 @@
 Bu dosya, sıradaki işleri ve AI değiştirirken nereden devam edileceğini gösterir. İş tamamlandığında kutucuğu işaretle ve gerekirse yeni iş ekle.
 
 ## Öncelikli işler
-- [ ] Kullanıcının istediği ilk oyun geliştirme/değişiklik hedefini netleştir.
-- [ ] İstenen değişiklikten önce ilgili `index.html` bölümünü incele; mevcut davranışı ve etkilenecek kodu belirle.
-- [ ] Değişikliği küçük bir adım halinde uygula.
-- [ ] Android WebView içinde ve mümkünse gerçek cihazda test et.
-- [ ] GitHub Actions üzerinden APK derlemesinin başarılı olduğunu kontrol et.
-- [ ] Yapılan işi `CHANGELOG.md` ve gerekiyorsa `PROJECT_CONTEXT.md` içinde güncelle.
+- [ ] `feature/progression-modes-ammo-perf` dalını gerçek Android cihazda dene (joystick, müzik, düşük performans modu, arka plana alma). Sonuçları buraya yaz.
+- [ ] Pull Request'i incele; GitHub Actions debug APK derlemesinin başarılı olduğunu kontrol et, sonra birleştir.
+- [ ] `release.yml` her `main` push'unda yayın yapıyor; yalnızca etiketle (tag) yayın yapılmasına karar ver (kullanıcı onayı gerekir).
+- [ ] Eski özellik dallarını (joystick/müzik denemeleri) gözden geçir; gereksizleri kapat.
+- [ ] Yapılmayanlar: patlayıcı fıçı, kuş sürüsü, su hendeği/tepe haritaları, yeni kale şekilleri, ağır mühimmat sarsıntısı, çekiş gücü sapması, kod dosyalarına bölme.
+- [ ] Müziği gerçek cihazda dinleyip beğenilip beğenilmediğine karar ver; gerekirse kayıtlı (ses dosyası) müziğe geç.
 
 ## Mevcut durum
-- Ortak AI devir dosyaları yeni oluşturuldu.
-- Oyun kaynak kodlarında bu işlem kapsamında değişiklik yapılmadı.
-- GitHub Actions mevcut haliyle Debug APK üretir.
-- Release imzalama ve aynı imza ile güncelleme kurulumu ayrıca ele alınmalıdır; henüz tamamlanmış kabul edilmemelidir.
+- Kampanya 12 bölüm, 8 mühimmat, 4 oyun modu (Kampanya, Hayatta Kalma, Günlük, Hızlı Savaş).
+- Otomatik test: `python tests/smoke_test.py` (Playwright gerekir).
+- Release imzalama ve yayın akışına dokunulmadı.
 
 ## AI devir protokolü
 İşi devralan AI şu sırayı izlemelidir:
@@ -26,5 +25,5 @@ Bu dosya, sıradaki işleri ve AI değiştirirken nereden devam edileceğini gö
 6. Bir seferde yalnızca bir AI kod üzerinde çalışsın.
 
 ## Son devir notu
-- Başlangıç dokümantasyonu eklendi.
-- Bir sonraki AI, önce bu üç dosyayı okuyup kullanıcının bir sonraki talebini beklemeli; kendiliğinden kod değiştirmemelidir.
+- Geliştirme paketi `feature/progression-modes-ammo-perf` dalında hazırlandı; cihaz testi bekliyor.
+- Bir sonraki AI, önce bu üç dosyayı okuyup kullanıcının talebini beklemeli.

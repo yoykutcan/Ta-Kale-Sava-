@@ -49,3 +49,5 @@ GitHub Actions iş akışı `.github/workflows` altındadır.
 
 ## Güncelleme kaydı
 Bu dosya başlangıç ortak bağlamı olarak oluşturuldu. Her önemli mimari veya proje kararı değiştiğinde güncellenmelidir.
+
+- 2026-12-17: Kampanya kaydı, 12 bölüm, 8 mühimmat (Buz ve Sıçrayan yeni), Hayatta Kalma/Günlük/Hızlı Savaş modları, mağaza, başarımlar, 5 düşman kişiliği, dinamik rüzgâr, orta sütun engeli, isteğe bağlı joystick (Ayarlar > Kontrol, varsayılan sürükle-bırak), düşük performans modu ve Android yaşam döngüsü yönetimi eklendi. Kayıt anahtarı: `tks_save_v2`. Ayrıntı: `CHANGELOG.md`. Not: `release.yml` `main` push'unda imzalı yayın üretir; debug APK `build.yml` ile üretilir.
