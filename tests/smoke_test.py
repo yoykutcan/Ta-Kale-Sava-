@@ -41,7 +41,7 @@ with sync_playwright() as p:
     pg.evaluate("window.__enemyShots=0;const originalFire=fire;fire=function(owner,...args){if(owner==='E')window.__enemyShots++;return originalFire(owner,...args)}")
     hs("startAt(0);mode='aim';turnPhase='player';shotInProgress=false;shots=8;sel=0;pr=[]")
     shot_probe = pg.evaluate("(()=>{const before=shots;firePlayer({vx:380,vy:-420});return {before,after:shots,shotsUsed,mode,turnPhase,shotInProgress,projectiles:pr.slice(-1).map(p=>({ai:p.ai,owner:p.owner}))}})()")
-    check('Taş mühimmatı sınırsız; atış sayacı azalmıyor', shot_probe['after'] == shot_probe['before'] && shot_probe['shotsUsed'] == 1, json.dumps(shot_probe, ensure_ascii=False))
+    check('Taş mühimmatı sınırsız; atış sayacı azalmıyor', shot_probe['after'] == shot_probe['before'] and shot_probe['shotsUsed'] == 1, json.dumps(shot_probe, ensure_ascii=False))
     check('Atış oyuncu fazını kilitleyip mermiyi oluşturuyor', shot_probe['mode'] == 'flight' and shot_probe['shotInProgress'] and len(shot_probe['projectiles']) == 1, json.dumps(shot_probe, ensure_ascii=False))
     adv(1800)
     check('Rakip AI oyuncu atışından sonra yalnızca bir kez çağrıldı', pg.evaluate('window.__enemyShots===1'), pg.evaluate('window.__enemyShots'))
