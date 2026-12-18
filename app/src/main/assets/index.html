@@ -312,7 +312,7 @@ function toWorld(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.lef
 function launchVec(d){const dx=d.sx-d.cx,dy=d.sy-d.cy,dist=Math.hypot(dx,dy);if(dist<18)return null;const sp=Math.min(dist,220)*3.1;return{vx:dx/dist*sp,vy:dy/dist*sp}}
 function btnX(i){return 18+(i%4)*232}
 function btnY(i){return WH-84+Math.floor(i/4)*40}
-function firePlayer(v){if(!v||mode!=='aim'||turnPhase!=='player'||shotInProgress||shots<=0)return;shotInProgress=true;shots--;if(left[sel]<900)left[sel]--;fire('P',v.vx,v.vy,sel);if(left[sel]<=0)sel=0}
+function firePlayer(v){if(!v||mode!=='aim'||turnPhase!=='player'||shotInProgress||shots<=0)return;if(!Number.isInteger(sel)||!AM[sel])sel=0;shotInProgress=true;shots--;if(left[sel]<900)left[sel]--;fire('P',v.vx,v.vy,sel);if(left[sel]<=0)sel=0}
 function cancelZone(p){return p.x>220&&p.x<380&&p.y>350&&p.y<WH}
 function chooseAmmoAt(p){for(let i=0;i<AM.length;i++){const x=btnX(i),y=btnY(i);if(p.x>=x&&p.x<=x+222&&p.y>=y&&p.y<=y+36){if(left[i]>0){sel=i;if(AC)tone(520,.09,'sine',.05,AC.currentTime)}else{toastTxt='Bu mühimmat henüz kullanılamıyor';toastT=1.2}return true}}return false}
 function joyVec(j){const dx=j.sx-j.cx,dy=j.sy-j.cy,dist=Math.hypot(dx,dy);if(dist<7)return null;const dead=7,raw=Math.max(0,Math.min(1,(dist-dead)/(JR-dead))),k=raw*raw*(3-2*raw),sp=k*220*3.1;return{vx:dx/dist*sp,vy:dy/dist*sp}}
@@ -369,6 +369,7 @@ function explode(x,y,A,sc){
 
 /* ===== ATIŞ ===== */
 function fire(owner,vx,vy,ai){
+ if(!Number.isInteger(ai)||!AM[ai])ai=0;
  if(owner==='P'){shotBreak=0;if(ai===6)usedIce=true;if(!SV.seenTip){SV.seenTip=true;tipT=0;writeSave()}}
  const pv=owner==='P'?PP:PE,cat=owner==='P'?catP:catE,dir=owner==='P'?1:-1,ang=Math.atan2(vy,vx*dir);
  cat.ta=ang;cat.rt=.35;
@@ -665,7 +666,7 @@ function drawCat(pv,cat,dir){
  ctx.strokeStyle='#5a3c1e';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-c*22,-s*22);ctx.lineTo(c*58,s*58);ctx.stroke();
  ctx.fillStyle='#3a3f4a';ctx.fillRect(-c*22-8,-s*22-2,16,15);ctx.strokeStyle='#1c2028';ctx.lineWidth=1;ctx.strokeRect(-c*22-8,-s*22-2,16,15);
  ctx.fillStyle='#2a1f12';ctx.beginPath();ctx.arc(c*58,s*58,4.5,0,6.283);ctx.fill();
- if(mode==='aim'&&dir===1){ctx.fillStyle=AM[sel].c;ctx.beginPath();ctx.arc(c*58,s*58-3,6,0,6.283);ctx.fill()}
+ if(mode==='aim'&&dir===1){ctx.fillStyle=(AM[sel]||AM[0]).c;ctx.beginPath();ctx.arc(c*58,s*58-3,6,0,6.283);ctx.fill()}
  ctx.fillStyle='#bbb';ctx.beginPath();ctx.arc(0,0,5,0,6.283);ctx.fill();
  ctx.restore();
 }
@@ -729,7 +730,7 @@ function draw(){
    if(p.kind===1){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillRect(-p.r,-p.r,p.r*2,p.r*1.6);ctx.restore()}else{ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fill()}}}
  ctx.globalAlpha=1;
  for(const p of pr){
-  const A=AM[p.ai],ang=Math.atan2(p.vy,p.vx);
+  const A=AM[p.ai]||AM[0],ang=Math.atan2(p.vy,p.vx);
   ctx.save();ctx.translate(p.x,p.y);ctx.rotate(ang);
   if(!lowPerf){ctx.shadowColor=A.c;ctx.shadowBlur=13}
   ctx.fillStyle='rgba(15,17,24,.9)';ctx.beginPath();ctx.ellipse(0,0,10,6,0,0,6.283);ctx.fill();
