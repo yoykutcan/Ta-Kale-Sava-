@@ -90,6 +90,10 @@ with sync_playwright() as p:
     pg.evaluate("saveSetting('tks_perf',false);lowPerf=false;resize()")
     pg.click('#settingsBtn'); pg.click('#perfToggle'); pg.click('#settingsClose')
     check('Düşük performans modu açılıyor ve kaydediliyor', pg.evaluate("lowPerf===true&&dpr<=1.5&&localStorage.getItem('tks_perf')==='true'"))
+    # --- erişilebilirlik ve bağımsız ses seviyeleri
+    pg.evaluate("musicVolumeRange.value='35';musicVolumeRange.dispatchEvent(new Event('input'));sfxVolumeRange.value='55';sfxVolumeRange.dispatchEvent(new Event('input'));largeTextToggle.click();contrastToggle.click()")
+    check('Müzik ve efekt seviyeleri ayrı kaydediliyor', pg.evaluate("musicVolume===.35&&sfxVolume===.55&&localStorage.getItem('tks_music_volume')==='0.35'&&localStorage.getItem('tks_sfx_volume')==='0.55'"))
+    check('Büyük yazı ve yüksek kontrast ayarları kaydediliyor', pg.evaluate("largeText&&highContrast&&document.body.classList.contains('largeText')&&document.body.classList.contains('highContrast')"))
     hs("startAt(2)"); adv(60); pg.screenshot(path='/home/claude/work/shot_level.png')
     # --- arka plan önbelleği ve sahne çizimi
     check('Arka plan önbelleği oluştu', pg.evaluate('!!bgA&&!!bgB'))
