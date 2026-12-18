@@ -29,11 +29,19 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (webView.canGoBack()) {
-            webView.goBack();
-        } else {
+        if (webView == null) {
             super.onBackPressed();
+            return;
         }
+        // Android geri tuşunu WebView geçmişine değil, oyunun kendi menüsüne yönlendir.
+        webView.evaluateJavascript(
+                "(function(){return typeof handleBackButton === 'function' && handleBackButton();})()",
+                value -> {
+                    if (!"true".equals(value)) {
+                        MainActivity.super.onBackPressed();
+                    }
+                }
+        );
     }
 
     @Override
