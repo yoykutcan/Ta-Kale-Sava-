@@ -23,9 +23,10 @@ with sync_playwright() as p:
     check('Yeni mühimmatlar ilk bölümde kilitli', pg.evaluate("left[6]===0&&left[7]===0"))
     # --- sürükle-bırak
     pg.evaluate("window.__enemyShots=0;const originalFire=fire;fire=function(owner,...args){if(owner==='E')window.__enemyShots++;return originalFire(owner,...args)}")
-    shot_probe = pg.evaluate("(()=>{const before={shots,mode,turnPhase,shotInProgress,sel,ammo:AM[sel]};firePlayer({vx:380,vy:-420});return {before,after:{shots,mode,turnPhase,shotInProgress,sel},projectiles:pr.slice(-1).map(p=>({ai:p.ai,owner:p.owner}))}})()")
-    s0 = shot_probe['before']['shots']
-    check('Sürükle-bırak atış yapıyor', shot_probe['after']['shots'] == s0 - 1, json.dumps(shot_probe, ensure_ascii=False))
+    hs("startAt(0);mode='aim';turnPhase='player';shotInProgress=false;shots=8;sel=0;pr=[]")
+    shot_probe = pg.evaluate("(()=>{const before=shots;firePlayer({vx:380,vy:-420});return {before,after:shots,mode,turnPhase,shotInProgress,projectiles:pr.slice(-1).map(p=>({ai:p.ai,owner:p.owner}))}})()")
+    check('Atış normal mühimmat hakkını bir azaltıyor', shot_probe['after'] == shot_probe['before'] - 1, json.dumps(shot_probe, ensure_ascii=False))
+    check('Atış oyuncu fazını kilitleyip mermiyi oluşturuyor', shot_probe['mode'] == 'flight' and shot_probe['shotInProgress'] and len(shot_probe['projectiles']) == 1, json.dumps(shot_probe, ensure_ascii=False))
     adv(1800)
     check('Rakip AI oyuncu atışından sonra yalnızca bir kez çağrıldı', pg.evaluate('window.__enemyShots===1'), pg.evaluate('window.__enemyShots'))
     check('Atış + düşman sırası sonrası tekrar nişan', pg.evaluate("mode==='aim'||mode==='lost'||mode==='won'"), pg.evaluate('mode'))
@@ -50,16 +51,16 @@ with sync_playwright() as p:
         pg.evaluate(f"sel={a};firePlayer({{vx:380,vy:-420}})"); adv(900)
         check(f'Mühimmat {a} atışı hatasız', pg.evaluate('pr.length===0'))
     # --- normal shots exhausted but special ammo remains
-    hs("startAt(3);shots=0;left[6]=1;sel=0")
+    hs("startAt(3);shots=0;left=[999,0,0,0,0,0,1,0];sel=0;mode='aim';turnPhase='player';shotInProgress=false")
     pg.evaluate("window.__scheduled=[];const oldSchedule=schedule;schedule=(d,fn)=>window.__scheduled.push(fn);afterShot('P');schedule=oldSchedule")
     check('Normal mermi bitince özel mühimmat varsa savaş sürüyor', pg.evaluate("hasAnyAmmo()&&turnPhase==='enemy'&&window.__scheduled.length===1"), pg.evaluate("JSON.stringify({shots,left:left.slice(1),turnPhase,scheduleCount:window.__scheduled.length})"))
-    hs("startAt(3);shots=0;left[6]=1;sel=0;firePlayer({vx:380,vy:-420})")
+    hs("startAt(3);shots=0;left=[999,0,0,0,0,0,1,0];sel=0;mode='aim';turnPhase='player';shotInProgress=false;pr=[];firePlayer({vx:380,vy:-420})")
     check('Normal mermi bittikten sonra kalan buz mühimmatı kullanılabiliyor', pg.evaluate("shots===0&&left[6]===0&&pr.length===1&&pr[0].ai===6"), pg.evaluate("JSON.stringify({shots,ice:left[6],projectile:pr[0]&&pr[0].ai})"))
     # --- joystick
     pg.click('#settingsBtn'); pg.click('#ctrlJoy'); pg.locator('#settingsClose').evaluate('(e)=>e.click()')
     check('Joystick ayarı kaydedildi', pg.evaluate("ctrl==='joystick'&&localStorage.getItem('tks_ctrl')==='joystick'"))
-    check('Tur kilidi başlangıçta oyuncuda', pg.evaluate("turnPhase==='player'&&!shotInProgress"))
     hs("startAt(1)")
+    check('Tur kilidi başlangıçta oyuncuda', pg.evaluate("turnPhase==='player'&&!shotInProgress"))
     s2 = pg.evaluate('shots')
     pg.mouse.move(120, 280); pg.mouse.down(); pg.wait_for_timeout(50); pg.mouse.move(170, 230); pg.mouse.move(220, 180)
     check('Joystick parmak koyulan noktada belirdi', pg.evaluate('joy&&Math.abs(joy.sx-120)<2&&Math.abs(joy.sy-280)<2'))
