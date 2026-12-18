@@ -30,3 +30,11 @@ Projede yapılan önemli değişiklikler en yeniden eskiye doğru buraya yazıl�
 - **Erişilebilirlik/ses:** Büyük yazı ve yüksek kontrast seçenekleri eklendi. Genel ses seviyesine ek olarak müzik ve efekt sesleri bağımsız ayarlanabilir; tercihler cihazda saklanır.
 - **Testler:** Smoke testleri yeni joystick bırakınca ateş davranışına ve tek rakip AI çağrısı beklentisine uyarlandı. JavaScript sözdizimi derleme kontrolü başarılı. Playwright/Android cihaz testi bu ortamda henüz çalıştırılmadı.
 - **Güvenlik:** Yalnızca oyun HTML'i, smoke testleri ve proje dokümantasyonu değiştirildi. Android imzalama, GitHub Secrets, build.yml ve release.yml değiştirilmedi.
+
+
+## 2026-12-18 (görsel geliştirme ve otomatik test)
+- **Kale mimarisi:** Yan kulelere mazgal taçları, taş başlıklar, kemerli pencere/mazgal ayrıntıları ve ince taş derzleri eklendi.
+- **Mühimmat görselleri:** Mermiler mühimmat rengine göre hacimli gövde, parlak çekirdek ve yönlü uçuş görünümüyle çiziliyor. Düşük performans modunda gölge/parıltı kapalı.
+- **Otomatik test altyapısı:** Playwright Chromium smoke testlerini GitHub Actions üzerinde çalıştıran ayrı `.github/workflows/smoke-test.yml` eklendi. İlk çalıştırma devam ediyor; sonucu bekleniyor.
+- **APK:** Yeni kaynakla Android debug APK derlemesi başlatıldı; sonucu bekleniyor. Gerçek Android cihaz testi hâlâ gerekli.
+- **Güvenlik:** Değişiklikler yalnızca oyun HTML'i, test iş akışı ve dokümantasyon kapsamındadır. İmzalama sırları ve yayın iş akışları değiştirilmedi.
