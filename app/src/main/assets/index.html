@@ -704,6 +704,7 @@ function drawTrail(tr,ai,al){
   ctx.lineWidth=2+f*(ai===0?7:10);ctx.beginPath();ctx.moveTo(tr[i-1].x,tr[i-1].y);ctx.lineTo(tr[i].x,tr[i].y);ctx.stroke()}
  ctx.restore();
 }
+function impactMarkerY(y){return Math.min(y,WH-104)}
 function drawPath(x,y,vx,vy){
  const ax=W*WK;let ux=vx,uy=vy,impact=null,blocked=false;
  // Gerçek atışla aynı 60 Hz rüzgâr, yerçekimi ve hava direnci adımları.
@@ -724,7 +725,7 @@ function drawPath(x,y,vx,vy){
  // Tahmini çarpışma noktası: oyuncu atışını bırakmadan önce hedefini görür.
  if(impact){
   // Mühimmat kartları alt bölgeyi kapatıyorsa işareti biraz yukarı taşı, bağlantı çizgisiyle gerçek noktayı koru.
-  const markY=Math.min(impact.y,WH-104),linkY=Math.min(impact.y,WH-86);
+  const markY=impactMarkerY(impact.y),linkY=Math.min(impact.y,WH-86);
   ctx.save();ctx.strokeStyle=impact.blocked?'#ffd36b':'#e8e0ca';ctx.lineWidth=1.7;
   if(markY<impact.y){ctx.globalAlpha=.38;ctx.beginPath();ctx.moveTo(impact.x,markY+8);ctx.lineTo(impact.x,linkY);ctx.stroke()}
   ctx.globalAlpha=.82;ctx.beginPath();ctx.arc(impact.x,markY,7,0,6.283);ctx.stroke();
