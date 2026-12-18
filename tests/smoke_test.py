@@ -115,6 +115,8 @@ with sync_playwright() as p:
     check('Kale zırhı satın alınıp kaydediliyor', pg.evaluate("SV.upg.armor===1&&SV.coins===4760"))
     pg.evaluate("startAt(0);const b=cP.list.find(x=>x.st==='solid');window.__armorBefore=b.hp;hurt(b,1,b.x,b.y,80);window.__armorDamage=window.__armorBefore-b.hp")
     check('Kale zırhı gelen hasarı yüzde 8 azaltıyor', pg.evaluate("Math.abs(window.__armorDamage-.92)<.001"), pg.evaluate("window.__armorDamage"))
+    pg.evaluate("window.__burnBlock=cP.list.find(x=>x.st==='solid');window.__burnBlock.hp=window.__burnBlock.mhp;window.__burnBlock.burn=3;window.__burnBefore=window.__burnBlock.hp;update(.1);window.__burnDamage=window.__burnBefore-window.__burnBlock.hp")
+    check('Kale zırhı yanma hasarını da yüzde 8 azaltıyor', pg.evaluate("Math.abs(window.__burnDamage-.0368)<.003"), pg.evaluate("window.__burnDamage"))
     pg.evaluate("SV.upg.archer=2;const target=cE.list.find(x=>x.st==='solid');window.__archerBefore=target.hp;turnPhase='enemy';shotInProgress=false;window.__queued=[];const oldSchedule=schedule;schedule=(d,fn)=>window.__queued.push(fn);afterShot('E');schedule=oldSchedule;window.__archerDamage=window.__archerBefore-target.hp")
     check('Okçu kulesi düşman atışından sonra otomatik karşı saldırıyor', pg.evaluate("window.__archerDamage>.53&&window.__archerDamage<.55&&turnPhase==='player'"), pg.evaluate("window.__archerDamage"))
     pg.reload(); pg.wait_for_timeout(250)
