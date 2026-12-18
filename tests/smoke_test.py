@@ -87,7 +87,7 @@ with sync_playwright() as p:
     check('Normal atış bütçesi sıfırken seçilen buz mühimmatı kullanılabiliyor', pg.evaluate("shots===0&&left[6]===0&&left[0]===999&&pr.length===1&&pr[0].ai===6"), pg.evaluate("JSON.stringify({shots,ice:left[6],projectile:pr[0]&&pr[0].ai})"))
     hs("startAt(3);shots=0;left=[999,0,0,0,0,0,0,0];sel=0;mode='aim';turnPhase='player';shotInProgress=false")
     pg.evaluate("window.__scheduled=[];const oldSchedule=schedule;schedule=(d,fn)=>window.__scheduled.push(fn);afterShot('P');schedule=oldSchedule")
-    check('Sınırsız taş varken mühimmat bitti yenilgisi oluşmuyor', pg.evaluate("hasAnyAmmo()&&window.__scheduled.length===0"))
+    check('Sınırsız taş varken mühimmat bitti yenilgisi oluşmuyor', pg.evaluate("hasAnyAmmo()&&turnPhase==='enemy'&&window.__scheduled.length===1"), pg.evaluate("JSON.stringify({hasAmmo:hasAnyAmmo(),turnPhase,scheduleCount:window.__scheduled.length})"))
     hs("startAt(3);shots=0;left=[999,0,0,0,0,0,0,0];sel=0;mode='aim';turnPhase='player';shotInProgress=false;pr=[];firePlayer({vx:380,vy:-420})")
     check('Özel mühimmatlar da bitse taş mühimmatıyla atış yapılabiliyor', pg.evaluate("left[0]===999&&shots===0&&shotsUsed===1&&pr.length===1&&pr[0].ai===0"))
     # --- joystick
@@ -101,7 +101,7 @@ with sync_playwright() as p:
     check('Joystick yönü sapan gibi ters çalışıyor', pg.evaluate('(()=>{const v=joyVec(joy);return !!v&&v.vx<0&&v.vy>0})()'), pg.evaluate('JSON.stringify(joyVec(joy))'))
     pg.screenshot(path=os.path.join(ARTIFACTS, 'shot_joystick.png'))
     pg.mouse.up()
-    check('Parmak kalkınca joystick kayboldu ve ters yönde atış gerçekleşti', pg.evaluate('(expected)=>joy===null&&aimLock!==null&&aimLock.vx<0&&aimLock.vy>0&&shotsUsed===expected', s2-1), pg.evaluate('shots'))
+    check('Parmak kalkınca joystick kayboldu ve ters yönde atış gerçekleşti', pg.evaluate('(expected)=>joy===null&&aimLock!==null&&aimLock.vx<0&&aimLock.vy>0&&shotsUsed===expected', s2+1), pg.evaluate('shots'))
     check('Ayrı ateş düğmesi çizilmiyor', pg.evaluate("!document.documentElement.innerHTML.includes('ATEŞ')"))
     adv(1800)
     # Joystick taban dairesi içinde bırakılırsa atış iptal edilmelidir.
