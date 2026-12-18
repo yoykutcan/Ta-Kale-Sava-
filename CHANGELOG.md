@@ -1,3 +1,13 @@
+## 2026-12-18 (oyuncu geri bildirimi: menü, okçu, kuşatma ve denge)
+- **Geri tuşu:** Android geri tuşu savaş sırasında oyunu kapatmak yerine duraklatma menüsünü açar; buradan savaşa dönülebilir, mağaza açılabilir veya ana menüye geçilebilir. Savaş menüsü için ekranda da görünür düğme eklendi.
+- **Okçu kulesi:** Satın alınan kule artık oyuncu kalesinde çizilir. Düşman atışı sonrası hedefe uçan ok animasyonu ve verilen gerçek hasar bildirimi gösterilir.
+- **Kuşatma mantığı:** Bayrak/çekirdek bloğunun yıkılması tek başına zafer getirmez. Zafer, rakip kalenin bütün yapı bloklarının yıkılmasıyla; yenilgi de oyuncu kalesinin bütün yapıları yıkılınca oluşur.
+- **Hasar görselliği:** Hasar alan bloklarda can çubuğu ve artan çatlaklar görünür; mevcut HP sıfıra indiğinde blok parçalanır.
+- **Ağır mühimmat:** Hız çarpanı 0.82'den 0.94'e yükseltildi; nişan önizlemesi de aynı fiziği kullanır.
+- **Zorluk:** 7–12. bölümlerde düşman isabet oranı ve kale dayanıklılığı daha yumuşak bir eğriye çekildi; 7. bölümde oyuncuya bir ek atış hakkı verildi.
+- **Test:** Geri tuşu, duraklatma/mağaza, bayrak bağımsız zafer, yapısal yıkım, okçu animasyonu ve ağır mühimmat hızı için regresyon testleri eklendi. CI sonucu bekleniyor.
+- **Güvenlik:** Yalnızca geliştirme dalı güncellendi; main dalı, imzalama sırları ve yayın iş akışları değiştirilmedi.
+
 # Değişiklik Günlüğü
 
 Projede yapılan önemli değişiklikler en yeniden eskiye doğru buraya yazılır. Her kayıt mümkünse tarih, değişiklik, etkilenen dosyalar ve test sonucunu içermelidir.
