@@ -124,7 +124,7 @@ with sync_playwright() as p:
     hs("startAt(2)")
     check('844x390 yatay telefon savaş sahnesi doğru ölçekleniyor', pg.evaluate("innerWidth===844&&innerHeight===390&&WW>0&&WH>0&&sc>0&&mode==='aim'"))
     pg.screenshot(path=os.path.join(ARTIFACTS, 'shot_mobile_landscape_battle.png'))
-    hs("lowPerf=false;startAt(2);const burning=cE.list.find(b=>b.st==='solid');if(burning)burning.burn=3;draw()")
+    hs("startAt(2);lowPerf=false;saveSetting('tks_perf',false);const burning=cE.list.find(b=>b.st==='solid');if(burning)burning.burn=3;draw()")
     check('Yanma görseli için test kalesi hazır', pg.evaluate("cE.list.some(b=>b.st==='solid'&&b.burn>0)"))
     pg.screenshot(path=os.path.join(ARTIFACTS, 'shot_burning_castle.png'))
     # --- arka plan önbelleği ve sahne çizimi
