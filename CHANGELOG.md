@@ -54,3 +54,11 @@ Projede yapılan önemli değişiklikler en yeniden eskiye doğru buraya yazıl�
 - **Fizik tutarlılığı:** Nişan önizlemesi rüzgâr, yerçekimi ve mermi hava direncini gerçek atışla aynı 60 Hz adımlarıyla hesaplar.
 - **Regresyon testleri:** Özel mühimmatın normal atış hakkını azaltmaması ve nişan çarpışma işaretinin çizilmesi için testler eklendi. Güncel Actions sonuçları bekleniyor.
 - **Kapsam:** Yalnızca geliştirme dalı değiştirildi; ana dal, imzalama sırları ve yayın iş akışları değiştirilmedi.
+
+
+## 2026-12-18 (mobil görünüm ve savaş alanı cilası)
+- **Savaş alanı:** Yanmakta olan kale bloklarından hafif duman yükselir; düşük performans modunda bu efekt kapatılır.
+- **Nişan ipucu:** Kontrol açıklaması mancınık tabanlarının üzerine binmemesi için yukarı taşındı.
+- **Mobil doğrulama:** Smoke testleri 390×844 portre menü ve 844×390 yatay savaş ekranını kontrol eder. Android etkinliği zaten sensorLandscape olarak ayarlı.
+- **Görsel testler:** Playwright ekran görüntüleri GitHub Actions artifact olarak 7 gün saklanır (menü, mağaza, bölüm, joystick, mobil ekranlar ve yanma efekti).
+- **Test:** 4c1625e commitinde 46/46 tarayıcı testi geçti; son ipucu/duman değişiklikleri için yeni doğrulama çalışıyor.
