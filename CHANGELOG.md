@@ -1,3 +1,11 @@
+## 2026-12-19 (sınırsız taş ve kale dayanıklılığı düzeltmesi)
+- **Sınırsız taş mühimmatı:** Taş atışı artık bölümdeki sınırlı atış bütçesini tüketmez; taş stoğu 999/∞ olarak kalır. Özel mühimmatlar kendi stoklarından düşmeye devam eder.
+- **Yanlış elenme düzeltmesi:** Mühimmat kontrolü artık sınırsız taş stoğunu da hesaba katar; özel mühimmatlar bitse bile oyuncu taşla devam edebilir.
+- **Kale dayanıklılığı:** Blok canları belirgin biçimde azaltıldı; temel taş 3'ten 1.8'e, duvar/çatı 1.6'dan yaklaşık 1.05'e, çekirdek 2.2'den 1.5'e indirildi.
+- **Taş hasarı:** Etki yarıçapı 42'den 50'ye, temel hasar 0.72'den 1.05'e yükseltildi.
+- **Puanlama:** Sınırsız mühimmatla uyumlu verimlilik yıldızları, kullanılan taş atışı sayısına göre hesaplanıyor.
+- **Regresyon testleri:** Taş stoğunun sonsuz kalması, tüm özel mühimmatlar bitse de taşla devam edilebilmesi ve kale blok canı değerleri için test eklendi. CI sonucu bekleniyor.
+
 ## 2026-12-18 (oyuncu geri bildirimi: menü, okçu, kuşatma ve denge)
 - **Geri tuşu:** Android geri tuşu savaş sırasında oyunu kapatmak yerine duraklatma menüsünü açar; buradan savaşa dönülebilir, mağaza açılabilir veya ana menüye geçilebilir. Savaş menüsü için ekranda da görünür düğme eklendi.
 - **Okçu kulesi:** Satın alınan kule artık oyuncu kalesinde çizilir. Düşman atışı sonrası hedefe uçan ok animasyonu ve verilen gerçek hasar bildirimi gösterilir.
