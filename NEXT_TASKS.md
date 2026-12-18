@@ -3,8 +3,8 @@
 Bu dosya, sıradaki işleri ve AI değiştirirken nereden devam edileceğini gösterir. İş tamamlandığında kutucuğu işaretle ve gerekirse yeni iş ekle.
 
 ## Öncelikli işler
-- [ ] `feature/progression-modes-ammo-perf` dalını gerçek Android cihazda dene (joystick, müzik, düşük performans modu, arka plana alma). Sonuçları buraya yaz.
-- [ ] Pull Request'i incele; GitHub Actions debug APK derlemesinin başarılı olduğunu kontrol et, sonra birleştir.
+- [ ] `feature/controls-turn-system-polish` dalını gerçek Android cihazda dene: joystick bırakınca ateş, akıcılık, tek rakip atışı, ses ve küçük ekran.
+- [ ] PR #7 ve `feature/controls-turn-system-polish` değişikliklerini ayrı ayrı incele; debug derlemesi ve cihaz testi tamamlanmadan birleştirme.
 - [ ] `release.yml` her `main` push'unda yayın yapıyor; yalnızca etiketle (tag) yayın yapılmasına karar ver (kullanıcı onayı gerekir).
 - [ ] Eski özellik dallarını (joystick/müzik denemeleri) gözden geçir; gereksizleri kapat.
 - [ ] Yapılmayanlar: patlayıcı fıçı, kuş sürüsü, su hendeği/tepe haritaları, yeni kale şekilleri, ağır mühimmat sarsıntısı, çekiş gücü sapması, kod dosyalarına bölme.
@@ -27,3 +27,13 @@ Bu dosya, sıradaki işleri ve AI değiştirirken nereden devam edileceğini gö
 ## Son devir notu
 - Geliştirme paketi `feature/progression-modes-ammo-perf` dalında hazırlandı; cihaz testi bekliyor.
 - Bir sonraki AI, önce bu üç dosyayı okuyup kullanıcının talebini beklemeli.
+
+
+## 2026-12-18 geliştirme aşaması
+- [x] Oyuncu/rakip atış kilidi ve tek rakip atış fazı eklendi.
+- [x] Joystick için yumuşak takip ve bırakınca ateş davranışı eklendi; ayrı ateş düğmesi kaldırıldı.
+- [ ] Playwright smoke testlerini çalıştır ve sonuçları kaydet.
+- [ ] Android debug APK derlemesini kontrol et.
+- [ ] Gerçek Android cihazda joystick ve tur sırasını doğrula.
+- [ ] Görsel yenileme, erişilebilirlik ve ses iyileştirmelerinin sonraki aşamalarını uygula.
+- [ ] Phaser/PixiJS gibi motor alternatiflerini ölçülebilir prototiple değerlendir; bu aşamada motor değiştirilmedi.
