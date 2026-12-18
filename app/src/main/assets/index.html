@@ -50,6 +50,22 @@ body.highContrast{filter:contrast(1.18) saturate(1.08)}
 #pbox .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
 #pbox .grid button{padding:10px 4px;font-size:14px}
 #pbox .grid button small{display:block;color:#f0ca69;font-size:12px}
+#pbox .shopHero{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:12px 14px;border:1px solid rgba(232,194,90,.35);border-radius:12px;background:linear-gradient(120deg,rgba(116,77,28,.34),rgba(25,35,52,.8))}
+#pbox .shopHero strong{display:block;color:#f6d77f;font:700 19px Georgia,serif}
+#pbox .shopHero small{display:block;margin-top:3px;opacity:.76}
+#pbox .shopCoin{flex:none;padding:7px 10px;border:1px solid rgba(240,202,105,.5);border-radius:999px;color:#ffe29a;background:rgba(0,0,0,.24);font-weight:700;white-space:nowrap}
+#pbox .shopGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#pbox .shopCard{min-width:0;padding:12px;border:1px solid rgba(210,177,111,.3);border-radius:12px;background:linear-gradient(155deg,rgba(56,65,79,.72),rgba(17,24,36,.96));box-shadow:inset 0 1px rgba(255,255,255,.05)}
+#pbox .shopIcon{display:grid;place-items:center;width:38px;height:38px;margin-bottom:8px;border-radius:10px;background:rgba(232,194,90,.13);font-size:22px}
+#pbox .shopCard b{display:block;color:#f7dfaa;font-size:14px}
+#pbox .shopCard p{min-height:34px;margin:5px 0 9px;color:rgba(243,233,210,.76);font-size:12px;line-height:1.4}
+#pbox .shopLevel{display:flex;justify-content:space-between;gap:8px;margin:8px 0 5px;color:#d8c8a5;font-size:11px}
+#pbox .shopTrack{height:5px;overflow:hidden;border-radius:9px;background:rgba(0,0,0,.42)}
+#pbox .shopTrack span{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#9b6a27,#f6d77f)}
+#pbox .shopCard button{width:100%;margin-top:10px;border-color:#b58a42;background:linear-gradient(180deg,#d8ad54,#8d5d20);color:#1d1408}
+#pbox .shopCard button:disabled{background:#303744;color:#b8b2a5;border-color:#555;opacity:.72}
+#pbox .shopNote{margin:12px 2px 0;color:rgba(243,233,210,.62);font-size:11px;line-height:1.45}
+@media(max-width:390px){#pbox .shopGrid{grid-template-columns:1fr}#pbox .shopCard p{min-height:0}}
 
 /* Mobil menü: daha dengeli, okunaklı ve düzenli ana ekran */
 #menu{justify-content:center;gap:7px;padding:clamp(16px,3.5vh,32px) 18px}
@@ -278,7 +294,7 @@ function openPanel(h){pbox.innerHTML=h+'<div class="row"><button data-act="close
 function closePanel(){panel.classList.remove('open')}
 function panelOpen(){return panel.classList.contains('open')||settingsPanel.classList.contains('open')}
 function openSel(){let h='<h2>Bölüm Seç</h2><div class="grid">';for(let i=0;i<LV.length;i++){const st=SV.stars[i]||0;h+='<button data-act="lvl" data-i="'+i+'"'+(i>SV.camp?' disabled':'')+'>'+(i+1)+'<small>'+(i>SV.camp?'🔒':'★'.repeat(st)+'☆'.repeat(3-st))+'</small></button>'}openPanel(h+'</div>')}
-function openShop(){let h='<h2>Mağaza · Altın: '+SV.coins+'</h2>';UPG.forEach(u=>{const lv=SV.upg[u.k]||0,cost=u.c*(lv+1),max=lv>=3;h+='<div class="row"><div><b>'+u.n+' (Sv '+lv+'/3)</b><small>'+u.d+'</small></div><button data-act="buy" data-k="'+u.k+'"'+(max||SV.coins<cost?' disabled':'')+'>'+(max?'Maks':cost+' altın')+'</button></div>'});openPanel(h)}
+function openShop(){let h='<div class="shopHero"><div><strong>Kraliyet Cephaneliği</strong><small>Kaleni güçlendir, kuşatmaya hazırlan.</small></div><div class="shopCoin">🪙 '+SV.coins+' altın</div></div><div class="shopGrid">';UPG.forEach(u=>{const lv=SV.upg[u.k]||0,cost=u.c*(lv+1),max=lv>=3,icons={bag:'🎒',base:'🧱'};h+='<section class="shopCard"><div class="shopIcon">'+(icons[u.k]||'⚒️')+'</div><b>'+u.n+'</b><p>'+u.d+'</p><div class="shopLevel"><span>Gelişim seviyesi</span><strong>'+lv+'/3</strong></div><div class="shopTrack"><span style="width:'+(lv/3*100)+'%"></span></div><button data-act="buy" data-k="'+u.k+'"'+(max||SV.coins<cost?' disabled':'')+'>'+(max?'✓ En yüksek seviye':(cost+' 🪙 Satın al'))+'</button></section>'});h+='</div><p class="shopNote">Yükseltmeler kampanya kayıtlarına otomatik kaydedilir. Her satın almadan sonra altın bakiyen ve gelişim seviyen güncellenir.</p>';openPanel(h)}
 function buyUpg(k){const u=UPG.find(q=>q.k===k);if(!u)return;const lv=SV.upg[k]||0,cost=u.c*(lv+1);if(lv>=3||SV.coins<cost)return;SV.coins-=cost;SV.upg[k]=lv+1;writeSave();refreshMenuExtras();openShop()}
 function openAch(){let h='<h2>Başarımlar ('+Object.keys(SV.ach).length+'/'+ACH.length+')</h2>';ACH.forEach(a=>{h+='<div class="row"><div><b>'+(SV.ach[a.id]?'🏆 ':'🔒 ')+a.n+'</b><small>'+a.d+'</small></div></div>'});openPanel(h)}
 document.getElementById('bSel').onclick=openSel;document.getElementById('bShop').onclick=openShop;document.getElementById('bAch').onclick=openAch;
