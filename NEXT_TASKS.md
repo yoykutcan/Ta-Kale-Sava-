@@ -86,6 +86,7 @@ Bu dosya, kullanıcının onayladığı kapsamlı geliştirme listesidir. Hiçbi
 - [ ] Ağır mühimmat menzil dengesi gerçek oyun bölümlerinde test edilsin.
 
 ## Güncel durum
+- 2026-12-18: Kendi kale sisteminin ilk oynanabilir temeli eklendi: mağazada 3 seviyeli Kale Zırhı (%8/seviye hasar azaltma) ve 3 seviyeli Okçu Kulesi (her düşman atışından sonra otomatik karşı saldırı). Eski kayıtlardaki yükseltmeler korunacak şekilde eksik alanlar varsayılanlandı; yeni davranışlar için smoke testleri eklendi. Bu ilk savunma dilimidir; kule yerleşimi, onarım ve diğer savunmalar henüz tamamlanmadı.
 - Aktif geliştirme tabanı: `feature/progression-modes-ammo-perf`, PR #7.
 - PR #7 açık; `main` dalına birleştirme yapılmadı.
 - Mevcut oyun Canvas + Vanilla JavaScript + Android WebView tabanlıdır.
