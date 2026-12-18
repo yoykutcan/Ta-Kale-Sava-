@@ -623,12 +623,12 @@ function drawCastle(c){
   ctx.restore();
   // Yanmakta olan yapılardan yükselen hafif duman; düşük cihazlarda atlanır.
   if(b.st==='solid'&&b.burn>0&&!lowPerf){
-   for(let k=0;k<3;k++){
-    const phase=(time*.48+k*.34+b.r*.13+b.c*.17)%1;
-    const sx=b.x+CW*(.22+k*.27)+Math.sin(time*1.7+k+b.c)*2.5;
-    const sy=b.y-3-phase*30,rad=3+phase*5.5;
-    ctx.save();ctx.globalAlpha=(1-phase)*.42;ctx.fillStyle='#55545a';
-    ctx.beginPath();ctx.ellipse(sx,sy,rad,rad*.72,-.2,0,6.283);ctx.fill();ctx.restore();
+   for(let k=0;k<4;k++){
+    const phase=(time*.48+k*.27+b.r*.13+b.c*.17)%1;
+    const sx=b.x+CW*(.16+k*.22)+Math.sin(time*1.7+k+b.c)*3.5;
+    const sy=b.y-3-phase*38,rad=4+phase*7;
+    ctx.save();ctx.globalAlpha=(1-phase)*.56;ctx.fillStyle='#45454b';
+    ctx.beginPath();ctx.ellipse(sx,sy,rad,rad*.76,-.2,0,6.283);ctx.fill();ctx.restore();
    }
   }
  }
