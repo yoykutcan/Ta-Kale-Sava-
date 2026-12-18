@@ -35,5 +35,7 @@ Bu dosya, sıradaki işleri ve AI değiştirirken nereden devam edileceğini gö
 - [ ] Playwright smoke testlerini çalıştır ve sonuçları kaydet.
 - [ ] Android debug APK derlemesini kontrol et.
 - [ ] Gerçek Android cihazda joystick ve tur sırasını doğrula.
-- [ ] Görsel yenileme, erişilebilirlik ve ses iyileştirmelerinin sonraki aşamalarını uygula.
+- [x] Ana menü/ayar paneli görsel cilası, büyük yazı, yüksek kontrast ve bağımsız müzik/efekt ses ayarları.
+- [ ] Savaş sahnesi, kale dokuları, mermi ve patlama efektleri için kapsamlı görsel yenileme.
+- [ ] Phaser/PixiJS prototipini mevcut Canvas sürümüyle performans ve bakım maliyeti açısından karşılaştır.
 - [ ] Phaser/PixiJS gibi motor alternatiflerini ölçülebilir prototiple değerlendir; bu aşamada motor değiştirilmedi.
