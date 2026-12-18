@@ -49,6 +49,12 @@ with sync_playwright() as p:
         check(f'Bölüm {L_+1}: mühimmat {a} açık', pg.evaluate(f'left[{a}]>0'))
         pg.evaluate(f"sel={a};firePlayer({{vx:380,vy:-420}})"); adv(900)
         check(f'Mühimmat {a} atışı hatasız', pg.evaluate('pr.length===0'))
+    # --- normal shots exhausted but special ammo remains
+    hs("startAt(3);shots=0;left[6]=1;sel=0")
+    pg.evaluate("window.__scheduled=[];const oldSchedule=schedule;schedule=(d,fn)=>window.__scheduled.push(fn);afterShot('P');schedule=oldSchedule")
+    check('Normal mermi bitince özel mühimmat varsa savaş sürüyor', pg.evaluate("hasAnyAmmo()&&turnPhase==='enemy'&&window.__scheduled.length===1"), pg.evaluate("JSON.stringify({shots,left:left.slice(1),turnPhase,scheduleCount:window.__scheduled.length})"))
+    hs("startAt(3);shots=0;left[6]=1;sel=0;firePlayer({vx:380,vy:-420})")
+    check('Normal mermi bittikten sonra kalan buz mühimmatı kullanılabiliyor', pg.evaluate("shots===0&&left[6]===0&&pr.length===1&&pr[0].ai===6"), pg.evaluate("JSON.stringify({shots,ice:left[6],projectile:pr[0]&&pr[0].ai})"))
     # --- joystick
     pg.click('#settingsBtn'); pg.click('#ctrlJoy'); pg.locator('#settingsClose').evaluate('(e)=>e.click()')
     check('Joystick ayarı kaydedildi', pg.evaluate("ctrl==='joystick'&&localStorage.getItem('tks_ctrl')==='joystick'"))
