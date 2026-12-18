@@ -26,7 +26,7 @@ Projede yapılan önemli değişiklikler en yeniden eskiye doğru buraya yazıl�
 ## 2026-12-18 (dal: feature/controls-turn-system-polish)
 - **Tur güvenliği:** Oyuncu/rakip tur fazı ve atış kilidi eklendi. Rakibin zorluk seviyesine göre aynı oyuncu atışından sonra art arda 2-3 atış yapmasına neden olan ek atış döngüsü kaldırıldı. Sekmeli/çoklu mermili mühimmat tek atış eylemi olarak çözülür.
 - **Joystick:** Ayrı ATEŞ düğmesi kaldırıldı. Joystick sürüklenirken yumuşatılmış hedef takibi uygulanır; parmak bırakıldığında nişanlanan atış yapılır. Ölü bölge ve hassasiyet eğrisi iyileştirildi.
-- **Arayüz:** Ana menü ve ayar panelleri daha derin katmanlar, çerçeve, kontrast ve etkileşim geri bildirimiyle yenilendi.
+- **Arayüz/görsel:** Ana menü ve ayar panelleri daha derin katmanlar, çerçeve, kontrast ve etkileşim geri bildirimiyle yenilendi. Savaş sahnesine ufuk atmosferi, hafif kenar aydınlatması, taş/sıva yüzey dokuları ve dalgalanan yan sancaklar eklendi.
 - **Erişilebilirlik/ses:** Büyük yazı ve yüksek kontrast seçenekleri eklendi. Genel ses seviyesine ek olarak müzik ve efekt sesleri bağımsız ayarlanabilir; tercihler cihazda saklanır.
 - **Testler:** Smoke testleri yeni joystick bırakınca ateş davranışına ve tek rakip AI çağrısı beklentisine uyarlandı. JavaScript sözdizimi derleme kontrolü başarılı. Playwright/Android cihaz testi bu ortamda henüz çalıştırılmadı.
 - **Güvenlik:** Yalnızca oyun HTML'i, smoke testleri ve proje dokümantasyonu değiştirildi. Android imzalama, GitHub Secrets, build.yml ve release.yml değiştirilmedi.
