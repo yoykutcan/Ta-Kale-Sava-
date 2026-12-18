@@ -105,7 +105,7 @@ with sync_playwright() as p:
     a1 = pg.evaluate("(gm='daily',pickLevel(),CL.name+CL.wind.toFixed(4)+CL.fl.join())"); a2 = pg.evaluate("(pickLevel(),CL.name+CL.wind.toFixed(4)+CL.fl.join())")
     check('Günlük meydan okuma aynı gün aynı harita', a1 == a2, a1)
     # --- mağaza / başarım paneli
-    pg.evaluate("mainMenu()"); pg.evaluate("SV.coins=1000")
+    pg.evaluate("mainMenu();SV.coins=1000;SV.upg.bag=0;writeSave()")
     pg.click('#bShop'); check('Mağaza açılıyor', pg.evaluate("panel.classList.contains('open')"))
     pg.click('[data-act=buy][data-k=bag]'); check('Mağazadan satın alma', pg.evaluate('SV.upg.bag===1&&SV.coins===850'), pg.evaluate('SV.coins'))
     # --- kendi kalemiz: zırh ve otomatik okçu savunması
@@ -121,6 +121,7 @@ with sync_playwright() as p:
     check('Okçu kulesi düşman atışından sonra otomatik karşı saldırıyor', pg.evaluate("window.__archerDamage>.53&&window.__archerDamage<.55&&turnPhase==='player'"), pg.evaluate("window.__archerDamage"))
     pg.reload(); pg.wait_for_timeout(250)
     check('Yeni savunma yükseltmeleri kayıt yüklemesinde korunuyor', pg.evaluate("SV.upg.armor===1&&SV.upg.archer===0"), pg.evaluate("JSON.stringify(SV.upg)"))
+    pg.evaluate("openShop()")
     pg.screenshot(path=os.path.join(ARTIFACTS, 'shot_shop.png')); pg.click('[data-act=close]')
     pg.click('#bAch'); check('Başarımlar açılıyor', 'Başarımlar' in pg.inner_text('#pbox')); pg.click('[data-act=close]')
     pg.click('#bSel'); check('Bölüm seçimi açılıyor', pg.locator('#pbox .grid button').count() == pg.evaluate('LV.length')); pg.click('[data-act=close]')
