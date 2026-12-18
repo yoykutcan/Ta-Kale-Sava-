@@ -112,6 +112,14 @@ with sync_playwright() as p:
     check('Müzik ve efekt seviyeleri ayrı kaydediliyor', pg.evaluate("musicVolume===.35&&sfxVolume===.55&&localStorage.getItem('tks_music_volume')==='0.35'&&localStorage.getItem('tks_sfx_volume')==='0.55'"))
     check('Büyük yazı ve yüksek kontrast ayarları kaydediliyor', pg.evaluate("largeText&&highContrast&&document.body.classList.contains('largeText')&&document.body.classList.contains('highContrast')"))
     hs("startAt(2)"); adv(60); pg.screenshot(path=os.path.join(ARTIFACTS, 'shot_level.png'))
+    # --- gerçek telefon oranına yakın dar/dikey ekran kontrolü
+    pg.set_viewport_size({'width': 390, 'height': 844}); pg.wait_for_timeout(100)
+    pg.evaluate("resize();mainMenu()")
+    check('390x844 mobil menü görünür ve taşmadan açılıyor', pg.evaluate("innerWidth===390&&innerHeight===844&&document.querySelector('#menu').getBoundingClientRect().height>=844"))
+    pg.screenshot(path=os.path.join(ARTIFACTS, 'shot_mobile_menu.png'))
+    pg.evaluate("startAt(2)"); pg.wait_for_timeout(100)
+    check('390x844 mobil savaş sahnesi ölçüleri geçerli', pg.evaluate("WW>0&&WH>0&&sc>0&&mode==='aim'"))
+    pg.screenshot(path=os.path.join(ARTIFACTS, 'shot_mobile_battle.png'))
     # --- arka plan önbelleği ve sahne çizimi
     check('Arka plan önbelleği oluştu', pg.evaluate('!!bgA&&!!bgB'))
     check('Nişan çizgisi tahmini çarpışma işaretini çiziyor', pg.evaluate("(()=>{let n=0;const old=ctx.stroke;ctx.stroke=function(){n++;return old.call(this)};drawPath(100,GY-180,360,-260);ctx.stroke=old;return n>=2})()"))
