@@ -120,6 +120,9 @@ with sync_playwright() as p:
     pg.evaluate("startAt(2)"); pg.wait_for_timeout(100)
     check('390x844 mobil savaş sahnesi ölçüleri geçerli', pg.evaluate("WW>0&&WH>0&&sc>0&&mode==='aim'"))
     pg.screenshot(path=os.path.join(ARTIFACTS, 'shot_mobile_battle.png'))
+    hs("startAt(2);const burning=cE.list.find(b=>b.st==='solid');if(burning)burning.burn=3;draw()")
+    check('Yanma görseli için test kalesi hazır', pg.evaluate("cE.list.some(b=>b.st==='solid'&&b.burn>0)"))
+    pg.screenshot(path=os.path.join(ARTIFACTS, 'shot_burning_castle.png'))
     # --- arka plan önbelleği ve sahne çizimi
     check('Arka plan önbelleği oluştu', pg.evaluate('!!bgA&&!!bgB'))
     check('Nişan çizgisi tahmini çarpışma işaretini çiziyor', pg.evaluate("(()=>{let n=0;const old=ctx.stroke;ctx.stroke=function(){n++;return old.call(this)};drawPath(100,GY-180,360,-260);ctx.stroke=old;return n>=2})()"))
