@@ -33,9 +33,19 @@ Bu dosya, sıradaki işleri ve AI değiştirirken nereden devam edileceğini gö
 - [x] Oyuncu/rakip atış kilidi ve tek rakip atış fazı eklendi.
 - [x] Joystick için yumuşak takip ve bırakınca ateş davranışı eklendi; ayrı ateş düğmesi kaldırıldı.
 - [x] Playwright smoke testlerini çalıştıracak GitHub Actions iş akışı eklendi; ilk çalıştırmanın sonucu bekleniyor.
-- [ ] Android debug APK derlemesini kontrol et.
+- [x] Android debug APK derlemesi başarılı; test paketi üretildi. İmzalı mevcut sürümün üzerine kurulamaz.
 - [ ] Gerçek Android cihazda joystick ve tur sırasını doğrula.
 - [x] Ana menü/ayar paneli görsel cilası, büyük yazı, yüksek kontrast ve bağımsız müzik/efekt ses ayarları.
-- [x] Kale kulelerine mimari detaylar ve mermilere mühimmat bazlı görsel tasarım eklendi.\n- [x] Mühimmat gücüne göre şok dalgaları, savrulan moloz parçacıkları ve arka plan harabe/taş/yol dekorları eklendi.
+- [x] Kale kulelerine mimari detaylar ve mermilere mühimmat bazlı görsel tasarım eklendi.
+- [x] Özel mühimmat normal atış hakkından bağımsızlaştırıldı; mühimmat bitiş koşulu düzeltildi.
+- [x] Nişan yörüngesine tahmini çarpışma işareti eklendi; rüzgâr, yerçekimi ve hava direnci gerçek atışla eşleştirildi.
+- [x] Özel mühimmat tükenme senaryosu ve tahmini çarpışma göstergesi için regresyon testleri eklendi.\n- [x] Mühimmat gücüne göre şok dalgaları, savrulan moloz parçacıkları ve arka plan harabe/taş/yol dekorları eklendi.
 - [x] Mevcut Canvas, Phaser ve PixiJS için ilk teknik değerlendirme yazıldı: docs/ENGINE_ASSESSMENT.md. Şimdilik motor değiştirilmedi; gerçek Android ölçümleri sonrası prototip kararı verilecek.
 - [ ] Phaser/PixiJS gibi motor alternatiflerini ölçülebilir prototiple değerlendir; bu aşamada motor değiştirilmedi.
+
+
+## 2026-12-18 kısa süreli geliştirme oturumu
+- Son kaynak: feature/progression-modes-ammo-perf.
+- Nişan fiziği ve özel mühimmat düzeltmeleri tamamlandı; otomatik test sonuçları son commit için bekleniyor.
+- Debug APK test amaçlı üretildi. Ana sürümle imza uyumu yok; mevcut kurulum kaldırılmamalı.
+- PR #7 açık; main dalına birleştirme yapılmadı. Gerçek Android cihaz testi ve kullanıcının merge onayı bekleniyor.
