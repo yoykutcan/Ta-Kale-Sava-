@@ -33,8 +33,8 @@ with sync_playwright() as p:
     check('Rakip AI oyuncu atışından sonra yalnızca bir kez çağrıldı', pg.evaluate('window.__enemyShots===1'), pg.evaluate('window.__enemyShots'))
     check('Atış + düşman sırası sonrası tekrar nişan', pg.evaluate("mode==='aim'||mode==='lost'||mode==='won'"), pg.evaluate('mode'))
     # --- AI hedef yedeği: kale çekirdeği isabetsizse ikinci yapıyı denemeli
-    hs("startAt(0);ended=false;mode='aim';turnPhase='enemy';shotInProgress=false;pr=[];enemyAmmoBag=[0];lastEnemyAmmo=-1;window.__targetAttempts=[];window.__enemyFireCalls=0;const oldSolve=solveShot,oldFire=fire,keep=cP.keep;solveShot=(tg,ax)=>{window.__targetAttempts.push(tg);return {angle:.5,speed:420,miss:tg===keep?140:50}};fire=()=>{window.__enemyFireCalls++};enemyFire();fire=oldFire;solveShot=oldSolve")
-    check('AI ilk hedefe ulaşamazsa yedek hedefi deniyor', pg.evaluate("window.__targetAttempts.length>=2&&window.__targetAttempts[1]!==cP.keep&&window.__enemyFireCalls===1&&shotInProgress"), pg.evaluate("window.__targetAttempts.length"))
+    hs("startAt(0);ended=false;mode='aim';turnPhase='enemy';shotInProgress=false;pr=[];enemyAmmoBag=[0];lastEnemyAmmo=-1;window.__targetAttempts=[];window.__enemyFireCalls=0;const oldSolve=solveShot,oldFire=fire,keep=cP.keep;solveShot=(tg,ax)=>{window.__targetAttempts.push(tg);return {angle:.5,speed:420,miss:tg===keep?140:50}};fire=()=>{window.__enemyFireCalls++};try{enemyFire();window.__enemyTestError=''}catch(e){window.__enemyTestError=e.stack||String(e)}fire=oldFire;solveShot=oldSolve")
+    check('AI ilk hedefe ulaşamazsa yedek hedefi deniyor', pg.evaluate("!window.__enemyTestError&&window.__targetAttempts.length>=2&&window.__targetAttempts[1]!==cP.keep&&window.__enemyFireCalls===1&&shotInProgress"), pg.evaluate("JSON.stringify({attempts:window.__targetAttempts.length,calls:window.__enemyFireCalls,error:window.__enemyTestError})"))
     # --- iptal bölgesi
     if pg.evaluate("mode==='aim'"):
         s1 = pg.evaluate('shots'); pg.mouse.move(400, 300); pg.mouse.down(); pg.mouse.move(300, 330); pg.mouse.move(300, 400); pg.mouse.up()
