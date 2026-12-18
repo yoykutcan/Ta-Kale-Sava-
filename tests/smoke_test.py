@@ -22,7 +22,19 @@ with sync_playwright() as p:
     check('Menü açılıyor (ilk kurulum: Başla)', pg.evaluate("mode==='menu'") and pg.inner_text('#mbtn') == 'Başla', pg.inner_text('#mbtn'))
     pg.click('#mbtn'); pg.wait_for_timeout(200)
     check('Bölüm 1 başladı', pg.evaluate("mode==='aim'&&gm==='camp'&&lvl===0"))
+    # --- Android geri tuşu / savaş menüsü
+    back_open = pg.evaluate("handleBackButton()&&panel.classList.contains('open')&&gamePaused")
+    check('Geri tuşu savaş menüsünü açıyor ve oyunu duraklatıyor', back_open)
+    back_close = pg.evaluate("handleBackButton()&&!panel.classList.contains('open')&&!gamePaused")
+    check('Geri tuşu açık menüyü kapatıp savaşa döndürüyor', back_close)
+    pg.evaluate("openBattleMenu()")
+    pg.click('[data-act=shopBattle]')
+    check('Savaş menüsünden mağazaya geçince oyun duraklatılmış kalıyor', pg.evaluate("panel.classList.contains('open')&&gamePaused&&!!document.querySelector('.shopGrid')"))
+    pg.click('[data-act=close]')
+    check('Mağazayı kapatınca savaş devam ediyor', pg.evaluate("!panel.classList.contains('open')&&!gamePaused"))
     check('Yeni mühimmatlar ilk bölümde kilitli', pg.evaluate("left[6]===0&&left[7]===0"))
+    heavy = pg.evaluate("(()=>{startAt(0);fire('P',400,-300,3);const hv=Math.hypot(pr[0].vx,pr[0].vy);pr=[];mode='aim';fire('P',400,-300,0);const sv=Math.hypot(pr[0].vx,pr[0].vy);return hv/sv})()")
+    check('Ağır mühimmat menzili eskiye göre dengelendi (%94 hız)', abs(heavy-.94)<.001, heavy)
     # --- sürükle-bırak
     pg.evaluate("window.__enemyShots=0;const originalFire=fire;fire=function(owner,...args){if(owner==='E')window.__enemyShots++;return originalFire(owner,...args)}")
     hs("startAt(0);mode='aim';turnPhase='player';shotInProgress=false;shots=8;sel=0;pr=[]")
@@ -40,6 +52,10 @@ with sync_playwright() as p:
         s1 = pg.evaluate('shots'); pg.mouse.move(400, 300); pg.mouse.down(); pg.mouse.move(300, 330); pg.mouse.move(300, 400); pg.mouse.up()
         check('Mancınığa bırakınca atış iptal', pg.evaluate('shots') == s1)
     # --- kayıt
+    # Bayrak artık zafer koşulu değil; bütün yapıların yıkılması gerekiyor.
+    pg.evaluate("""startAt(0);window.__oldEndGame=endGame;window.__victoryProbe=null;endGame=(w,m)=>window.__victoryProbe={won:w,msg:m};cE.keep.st='gone';checkCastleVictory();window.__flagOnlyVictory=window.__victoryProbe;cE.list.forEach(b=>b.st='gone');checkCastleVictory();window.__structuralVictory=window.__victoryProbe;endGame=window.__oldEndGame;cE.list.forEach(b=>b.st='solid');""")
+    check('Yalnızca bayrak/çekirdek yıkılınca zafer gelmiyor', pg.evaluate("window.__flagOnlyVictory===null"))
+    check('Rakip yapılarının tamamı yıkılınca zafer geliyor', pg.evaluate("window.__structuralVictory&&window.__structuralVictory.won===true"))
     hs("startAt(0)"); pg.evaluate("endGame(true,'test')")
     st = pg.evaluate("JSON.stringify({camp:SV.camp,s0:SV.stars[0],c:SV.coins,a:Object.keys(SV.ach)})")
     check('Kazanınca ilerleme/altın/başarım kaydı', pg.evaluate("SV.camp===1&&SV.stars[0]>=1&&SV.coins>0&&!!SV.ach.first"), st)
@@ -119,6 +135,7 @@ with sync_playwright() as p:
     check('Kale zırhı yanma hasarını da yüzde 8 azaltıyor', pg.evaluate("Math.abs(window.__burnDamage-.0368)<.003"), pg.evaluate("window.__burnDamage"))
     pg.evaluate("SV.upg.archer=2;const target=cE.list.find(x=>x.st==='solid');window.__archerBefore=target.hp;turnPhase='enemy';shotInProgress=false;window.__queued=[];const oldSchedule=schedule;schedule=(d,fn)=>window.__queued.push(fn);afterShot('E');schedule=oldSchedule;window.__archerDamage=window.__archerBefore-target.hp")
     check('Okçu kulesi düşman atışından sonra otomatik karşı saldırıyor', pg.evaluate("window.__archerDamage>.53&&window.__archerDamage<.55&&turnPhase==='player'"), pg.evaluate("window.__archerDamage"))
+    check('Okçu kulesi savaş alanında görünür ve ok animasyonu oluşturuyor', pg.evaluate("typeof drawArcherTower==='function'&&!!archerArrow&&archerTowerOrigin().x>0"))
     pg.reload(); pg.wait_for_timeout(250)
     check('Yeni savunma yükseltmeleri kayıt yüklemesinde korunuyor', pg.evaluate("SV.upg.armor===1&&SV.upg.archer===0"), pg.evaluate("JSON.stringify(SV.upg)"))
     pg.evaluate("openShop()")
