@@ -61,4 +61,5 @@ Bu dosya başlangıç ortak bağlamı olarak oluşturuldu. Her önemli mimari ve
 - JavaScript kaynak sözdizimi kontrolü yapıldı. Playwright ve gerçek Android cihaz testleri henüz çalıştırılmadı.
 - Ana menü/ayar panellerine görsel cilalama, büyük yazı ve yüksek kontrast seçenekleri; müzik/efekt sesleri için ayrı seviye ayarları eklendi. Ayarlar localStorage'da saklanır.
 - Savaş sahnesine ufuk atmosferi, hafif vignette, taş/sıva yüzey detayları ve yan burçlarda dalgalanan sancaklar eklendi. Bunlar mevcut Canvas renderer üzerinde yapıldı; motor değişikliği yapılmadı.
+- Canvas/Phaser/PixiJS ilk teknik karşılaştırması docs/ENGINE_ASSESSMENT.md dosyasına eklendi. Gerçek Android ölçümü olmadan motor değişikliği yapılmaması kararlaştırıldı.
 - Sonraki işler: smoke test çalıştırma, debug APK build, cihaz testi, savaş sahnesi/kale/mermi efektleri için kapsamlı görsel çalışma. Oyun motoru henüz değiştirilmedi.
