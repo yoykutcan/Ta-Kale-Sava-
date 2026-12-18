@@ -22,6 +22,7 @@ with sync_playwright() as p:
     check('Menü açılıyor (ilk kurulum: Başla)', pg.evaluate("mode==='menu'") and pg.inner_text('#mbtn') == 'Başla', pg.inner_text('#mbtn'))
     pg.click('#mbtn'); pg.wait_for_timeout(200)
     check('Bölüm 1 başladı', pg.evaluate("mode==='aim'&&gm==='camp'&&lvl===0"))
+    check('Taş mühimmatı 999 olarak sınırsız ve temel blok canları dengeli', pg.evaluate("left[0]===999&&BHP.s===1.8&&BHP.w<=1.1&&BHP.r<=1.3&&BHP.K<=1.5"))
     check('İlk yedi bölümün zorluğu kademeli artıyor; 7. bölüm engeli azaltıldı', pg.evaluate("LV[0].hp<LV[1].hp&&LV[1].hp<LV[2].hp&&LV[2].hp<LV[3].hp&&LV[3].hp<LV[4].hp&&LV[4].hp<LV[5].hp&&LV[5].hp<LV[6].hp&&LV[0].acc<LV[1].acc&&LV[1].acc<LV[2].acc&&LV[2].acc<LV[3].acc&&LV[3].acc<LV[4].acc&&LV[4].acc<LV[5].acc&&LV[5].acc<LV[6].acc&&LV[6].pil===1&&LV[6].shots===7"))
     # --- Android geri tuşu / savaş menüsü
     back_open = pg.evaluate("handleBackButton()&&panel.classList.contains('open')&&gamePaused")
