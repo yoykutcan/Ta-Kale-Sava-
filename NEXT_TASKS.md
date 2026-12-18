@@ -36,6 +36,6 @@ Bu dosya, sıradaki işleri ve AI değiştirirken nereden devam edileceğini gö
 - [ ] Android debug APK derlemesini kontrol et.
 - [ ] Gerçek Android cihazda joystick ve tur sırasını doğrula.
 - [x] Ana menü/ayar paneli görsel cilası, büyük yazı, yüksek kontrast ve bağımsız müzik/efekt ses ayarları.
-- [x] Kale kulelerine mimari detaylar ve mermilere mühimmat bazlı görsel tasarım eklendi.\n- [ ] Patlama animasyonlarını, yıkım parçacıklarını ve harita dekorlarını daha da zenginleştir.
+- [x] Kale kulelerine mimari detaylar ve mermilere mühimmat bazlı görsel tasarım eklendi.\n- [x] Mühimmat gücüne göre şok dalgaları, savrulan moloz parçacıkları ve arka plan harabe/taş/yol dekorları eklendi.
 - [x] Mevcut Canvas, Phaser ve PixiJS için ilk teknik değerlendirme yazıldı: docs/ENGINE_ASSESSMENT.md. Şimdilik motor değiştirilmedi; gerçek Android ölçümleri sonrası prototip kararı verilecek.
 - [ ] Phaser/PixiJS gibi motor alternatiflerini ölçülebilir prototiple değerlendir; bu aşamada motor değiştirilmedi.
