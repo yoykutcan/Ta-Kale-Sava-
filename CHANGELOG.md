@@ -69,3 +69,9 @@ Projede yapılan önemli değişiklikler en yeniden eskiye doğru buraya yazıl�
 - **Görsel:** Yanmakta olan blokların duman sütunları daha görünür hâle getirildi; nişan ipucu mancınıkların üstünden kaldırıldı.
 - **Test:** Rakip AI yedek hedef testi dâhil 47/47 Chromium testi geçti (commit b908d0c). Son duman yoğunluğu değişikliği dâhil 47/47 Chromium testi geçti (commit 143b0ba).
 - **APK:** AI yedek hedefi, daha görünür duman ve düzeltilmiş nişan ipucunu içeren güncel debug APK derlemesi başarılı (run 50363437648).
+
+
+## 2026-12-18 (son nişan göstergesi iyileştirmesi)
+- **Çarpışma işareti:** Tahmini isabet noktası mühimmat kartlarının arkasında kalmasın diye alt ekrana yaklaştığında yukarı taşınır; ince bağlantı çizgisi gerçek çarpışma noktasını gösterir.
+- **Doğrulama:** Nişan provası ve işaretin kartların üstünde kalması dâhil 49/49 Chromium testi geçti (commit 1b8c1e1).
+- **APK:** Güncel kaynak için Android debug derlemesi tamamlanıyor; imzalı mevcut sürüme güncelleme olarak kurulamaz.
