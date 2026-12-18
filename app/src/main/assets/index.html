@@ -104,7 +104,7 @@ let sc=1,ox=0,oy=0,dpr=1;
 function resize(){dpr=Math.min(devicePixelRatio||1,lowPerf?1.5:2);const iw=innerWidth,ih=innerHeight;cv.width=Math.round(iw*dpr);cv.height=Math.round(ih*dpr);cv.style.width=iw+'px';cv.style.height=ih+'px';sc=Math.min(iw/WW,ih/WH);ox=(iw-WW*sc)/2;oy=(ih-WH*sc)/2;if(CL)buildBG()}
 addEventListener('resize',resize);resize();
 
-let lvl=0,score=0,best=0,mode='menu',shots=0,cP,cE,pr=[],gt=[],drag=null,banner='',bannerT=0,parts=[],after=null,afterT=0,ended=false,warriors=[],time=0,
+let lvl=0,score=0,best=0,mode='menu',shots=0,cP,cE,pr=[],gt=[],drag=null,banner='',bannerT=0,parts=[],shockwaves=[],after=null,afterT=0,ended=false,warriors=[],time=0,
     shake=0,flash=0,slow=0,shotOwner='P',sel=0,left=[999,2,3,1,1,2],stars=0,amb=[],streaks=[],birds=[],eq=0,bolt=0,boltX=0,boltT=4,impactBolts=[];
 const clouds=[{x:100,y:90,r:26,s:10},{x:420,y:60,r:20,s:7},{x:700,y:110,r:30,s:13}];
 const catP={a:-2.4,ta:-2.4,rt:0},catE={a:-2.4,ta:-2.4,rt:0},REST=-2.4,COCK=-3.9;
@@ -328,6 +328,13 @@ function detach(b,vx,vy){if(b.st!=='solid')return;b.st='falling';b.vx=vx;b.vy=vy
 function addLightningStrike(x,y){const pts=[{x,y:0}];let px=x,py=0;while(py<y-5){py=Math.min(y-5,py+rnd(18,34));px=x+rnd(-26,26);pts.push({x:px,y:py})}pts.push({x,y});impactBolts.push({pts,life:.42});flash=Math.max(flash,.22);shake=Math.max(shake,7);for(let i=0;i<14;i++)mk(x+rnd(-8,8),y+rnd(-8,8),rnd(-170,170),rnd(-220,30),rnd(.2,.45),'#fff8b0',rnd(2,4),-4,200)}
 function explode(x,y,A,sc){
  sc=sc||1;const am=AM[A];
+ // Çok katmanlı şok dalgası ve zemine yayılan toz halkası.
+ shockwaves.push({x,y,r:8,max:am.R*(A===3?1.15:1),life:.42,maxLife:.42,col:AM[A].c});
+ const rubbleCount=lowPerf?7:14;
+ for(let i=0;i<rubbleCount;i++){
+  const a=rnd(0,6.283),v=rnd(65,230),size=rnd(2.5,5.5);
+  mk(x+rnd(-5,5),y+rnd(-5,5),Math.cos(a)*v,Math.sin(a)*v-rnd(25,100),rnd(.45,.9),i%3===0?'#a9957c':'#77695b',size,-size*.8,260,1);
+ }
  for(const c of ALLC)for(const b of c.list){
   if(b.st!=='solid')continue;const bx=b.x+CW/2,by=b.y+CH/2,d=Math.hypot(bx-x,by-y);
   if(d<am.R){hurt(b,am.d*sc*(1-.5*d/am.R),x,y,220);if(b.st==='solid'){b.vx=0;if(A===6)b.frost=7}}
@@ -402,6 +409,8 @@ function update(dt0){
   else if(L.wx==='rain'){a.y+=a.v*12*dt;a.x+=wv*90*dt;if(a.y>GY){a.y=0;a.x=rnd(0,WW)}if(a.x<0)a.x=WW;if(a.x>WW)a.x=0}
   else{a.y-=a.v*dt*.8;a.x+=Math.sin(time*2+a.p)*25*dt;if(a.y<0){a.y=GY;a.x=rnd(0,WW)}}}
  if(L.wx==='rain'){boltT-=dt0;if(boltT<=0){boltT=rnd(4,9);bolt=.5;boltX=rnd(100,WW-100);flash=Math.max(flash,.5);noise(1.4,.3,500)}bolt=Math.max(0,bolt-dt0)}
+ for(const sw of shockwaves){sw.r+=(sw.max-sw.r)*Math.min(1,dt0*10);sw.life-=dt0}
+ shockwaves=shockwaves.filter(sw=>sw.life>0);
  for(const p of parts){
   if(p.k===2){p.vy+=GRAV*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;
    if(p.y>=GY-2){p.y=GY-2;p.vy*=-.25;p.vx*=.6;p.vr*=.5;if(Math.abs(p.vy)<25){p.vy=0;p.vx=0;p.vr=0}}p.life-=dt}
@@ -492,6 +501,21 @@ const L=CL;
  farPagoda(WW*.38,.9,L.m2);farPagoda(WW*.64,.7,L.m2);
  ctx.fillStyle=L.hill;ctx.beginPath();ctx.moveTo(0,GY);ctx.quadraticCurveTo(160,GY-120,330,GY-20);ctx.quadraticCurveTo(480,GY-60,630,GY-20);ctx.quadraticCurveTo(800,GY-130,WW,GY);ctx.fill();
  [[360,52],[400,70],[440,48],[520,60],[560,46],[600,66]].forEach(t=>tree(t[0],t[1],lvl===6||lvl===7?3:lvl===4?2:lvl===0?0:1));
+ // Uzakta harabe gözetleme kuleleri, taş yığınları ve yol işaretleri.
+ const ruin=(x,y,h)=>{
+  ctx.fillStyle='rgba(28,25,29,.32)';ctx.fillRect(x+5,y-h+5,25,h);
+  ctx.fillStyle=L.m2;ctx.fillRect(x,y-h,24,h);
+  ctx.fillStyle=L.m1;ctx.fillRect(x-3,y-h-4,30,5);
+  ctx.fillStyle='rgba(25,24,29,.75)';ctx.fillRect(x+7,y-h+12,8,15);
+  ctx.fillRect(x+2,y-h+27,5,3);ctx.fillRect(x+17,y-h+21,5,3);
+ };
+ ruin(WW*.16,GY-9,48);ruin(WW*.83,GY-8,62);
+ for(let j=0;j<7;j++){
+  const rx=WW*(.23+j*.085),ry=GY-3-(j%2)*4;
+  ctx.fillStyle=j%2?L.m2:L.m1;ctx.beginPath();ctx.moveTo(rx-9,ry);ctx.lineTo(rx-5,ry-7-(j%3)*2);ctx.lineTo(rx+3,ry-10);ctx.lineTo(rx+11,ry-2);ctx.lineTo(rx+9,ry);ctx.fill();
+ }
+ // Eski taş yolun silik izleri.
+ ctx.strokeStyle='rgba(220,197,155,.12)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(WW*.28,GY+WH*.16);ctx.quadraticCurveTo(WW*.48,GY+WH*.07,WW*.69,GY+WH*.18);ctx.stroke();
  const gg=ctx.createLinearGradient(0,GY,0,WH);gg.addColorStop(0,L.ground);gg.addColorStop(1,'#000');ctx.fillStyle=gg;ctx.fillRect(0,GY,WW,WH-GY);
  ctx.fillStyle=L.grass;ctx.fillRect(0,GY,WW,11);ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(0,GY+11,WW,3);
  if(lvl>=6){const lg=ctx.createLinearGradient(0,GY-50,0,GY);lg.addColorStop(0,'rgba(255,80,0,0)');lg.addColorStop(1,'rgba(255,90,20,.35)');ctx.fillStyle=lg;ctx.fillRect(0,GY-50,WW,50)}
@@ -678,6 +702,12 @@ function draw(){
  for(const p of pr)drawTrail(p.tr,p.ai,1);
  const lv=mode==='aim'?curAim():null;
  if(lv){const previewPower=sel===3?.82:1;drawPath(PP.x+Math.cos(Math.atan2(lv.vy,lv.vx))*81,PP.y+Math.sin(Math.atan2(lv.vy,lv.vx))*81,lv.vx*previewPower,lv.vy*previewPower);if(drag){ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=2;ctx.setLineDash([6,6]);ctx.beginPath();ctx.moveTo(drag.sx,drag.sy);ctx.lineTo(drag.cx,drag.cy);ctx.stroke();ctx.setLineDash([])}}
+ for(const sw of shockwaves){
+  const a=Math.max(0,sw.life/sw.maxLife);
+  ctx.save();ctx.globalAlpha*a;ctx.strokeStyle=sw.col;ctx.lineWidth=lowPerf?2:3.5;
+  ctx.beginPath();ctx.ellipse(sw.x,sw.y,sw.r,sw.r*.58,0,0,6.283);ctx.stroke();
+  if(!lowPerf){ctx.globalAlpha*=.28;ctx.lineWidth=9;ctx.stroke()}ctx.restore();
+ }
  for(const p of parts){
   if(p.k===2){ctx.globalAlpha=Math.min(1,p.life);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillStyle=p.col;ctx.beginPath();ctx.moveTo(p.pts[0][0],p.pts[0][1]);ctx.lineTo(p.pts[1][0],p.pts[1][1]);ctx.lineTo(p.pts[2][0],p.pts[2][1]);ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=1;ctx.stroke();ctx.restore()}
   else{ctx.globalAlpha=Math.max(0,Math.min(1,p.life/p.max*1.5));ctx.fillStyle=p.col;
