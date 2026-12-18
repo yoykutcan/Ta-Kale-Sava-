@@ -75,3 +75,11 @@ Projede yapılan önemli değişiklikler en yeniden eskiye doğru buraya yazıl�
 - **Çarpışma işareti:** Tahmini isabet noktası mühimmat kartlarının arkasında kalmasın diye alt ekrana yaklaştığında yukarı taşınır; ince bağlantı çizgisi gerçek çarpışma noktasını gösterir.
 - **Doğrulama:** Nişan provası ve işaretin kartların üstünde kalması dâhil 49/49 Chromium testi geçti (commit 1b8c1e1).
 - **APK:** Güncel kaynak için Android debug derlemesi tamamlanıyor; imzalı mevcut sürüme güncelleme olarak kurulamaz.
+
+
+## 2026-12-18 — Kapsamlı geliştirme yol haritası ve market arayüzü
+- Kullanıcının onayladığı tüm yeni oyun fikirleri aşamalı geliştirme yol haritası olarak `NEXT_TASKS.md` dosyasına eklendi.
+- Marketin mevcut iki yükseltmesi için mobil uyumlu kart tasarımı, seviye göstergesi, altın bakiyesi, satın alma durumu ve açıklama alanı eklendi.
+- Mevcut satın alma mantığı, yükseltme anahtarları ve kayıt formatı korunarak yalnızca sunum katmanı geliştirildi.
+- Henüz yeni kale savunma/yıkım/mühimmat mekanikleri tamamlanmış sayılmaz; bunlar yol haritasındaki sonraki aşamalardır.
+- Otomatik test ve Android cihaz doğrulaması bu değişiklik için henüz bekleniyor.
