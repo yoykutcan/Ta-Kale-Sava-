@@ -226,11 +226,45 @@ function initAmb(){
  amb=[];const n=Math.round(({petal:50,mist:0,fly:30,snow:110,rain:160,ember:60}[wx]||0)*(lowPerf?.45:1));for(let i=0;i<n;i++)amb.push({x:rnd(0,WW),y:rnd(0,GY),v:rnd(25,70),p:rnd(0,6)});
 }
 /* ===== KAYIT / İLERLEME / MODLAR ===== */
-const SAVE_KEY='tks_save_v2';
-let SV={camp:0,stars:[],coins:0,upg:{bag:0,base:0},ach:{},bestWave:0,daily:{},assist:0,streak:0,seenTip:false,played:0};
-function loadSave(){try{const o=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(o&&typeof o==='object')for(const k in o)SV[k]=o[k]}catch(e){}
- if(!Array.isArray(SV.stars))SV.stars=[];if(!SV.upg||typeof SV.upg!=='object')SV.upg={};for(const u of UPG)SV.upg[u.k]=Math.max(0,Math.min(3,Number(SV.upg[u.k])||0));if(!SV.ach)SV.ach={};if(!SV.daily)SV.daily={};SV.camp=Math.max(0,Math.min(LV.length,+SV.camp||0))}
-function writeSave(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(SV))}catch(e){}}
+const SAVE_KEY='tks_save_v2',SAVE_BACKUP_KEY='tks_save_v2_backup',SAVE_VERSION=3;
+const DEFAULT_SAVE=()=>({schemaVersion:SAVE_VERSION,camp:0,stars:[],coins:0,upg:{bag:0,base:0,armor:0,archer:0},ach:{},bestWave:0,daily:{},assist:0,streak:0,seenTip:false,played:0});
+let SV=DEFAULT_SAVE();
+function validSaveObject(o){return !!o&&typeof o==='object'&&!Array.isArray(o)&&Number.isFinite(Number(o.coins===undefined?0:o.coins))&&(!o.upg||typeof o.upg==='object')&&(!o.stars||Array.isArray(o.stars))}
+function normalizeSave(o){
+ const d=DEFAULT_SAVE();if(validSaveObject(o))Object.keys(o).forEach(k=>{d[k]=o[k]});
+ d.schemaVersion=SAVE_VERSION;
+ if(!Array.isArray(d.stars))d.stars=[];
+ if(!d.upg||typeof d.upg!=='object'||Array.isArray(d.upg))d.upg={};
+ for(const u of UPG)d.upg[u.k]=Math.max(0,Math.min(3,Number(d.upg[u.k])||0));
+ if(!d.ach||typeof d.ach!=='object'||Array.isArray(d.ach))d.ach={};
+ if(!d.daily||typeof d.daily!=='object'||Array.isArray(d.daily))d.daily={};
+ d.camp=Math.max(0,Math.min(LV.length,Math.floor(Number(d.camp)||0)));
+ d.coins=Math.max(0,Math.floor(Number(d.coins)||0));
+ d.bestWave=Math.max(0,Math.floor(Number(d.bestWave)||0));
+ d.assist=Math.max(0,Math.min(3,Math.floor(Number(d.assist)||0)));
+ d.streak=Math.max(0,Math.floor(Number(d.streak)||0));
+ d.played=Math.max(0,Math.floor(Number(d.played)||0));
+ return d;
+}
+function loadSave(){
+ let raw=null,parsed=null;
+ try{raw=localStorage.getItem(SAVE_KEY);if(raw)parsed=JSON.parse(raw)}catch(e){parsed=null}
+ if(validSaveObject(parsed)){SV=normalizeSave(parsed);return}
+ let backup=null;
+ try{backup=JSON.parse(localStorage.getItem(SAVE_BACKUP_KEY)||'null')}catch(e){backup=null}
+ if(validSaveObject(backup)){SV=normalizeSave(backup);return}
+ SV=DEFAULT_SAVE();
+}
+function writeSave(){
+ try{
+  const current=localStorage.getItem(SAVE_KEY);
+  if(current){let old=null;try{old=JSON.parse(current)}catch(e){}
+   if(validSaveObject(old))localStorage.setItem(SAVE_BACKUP_KEY,current);
+  }
+  SV=normalizeSave(SV);
+  localStorage.setItem(SAVE_KEY,JSON.stringify(SV));
+ }catch(e){}
+}
 loadSave();
 let gm='camp',wave=1,carry=0,PG=0,quickL=null,W=0,joy=null,aimLock=null,shotBreak=0,usedIce=false,tipT=0,tipTxt='',toastT=0,toastTxt='',KSH=0,cM=null,ALLC=[],mAct=null;
 const KS=[0,2,-2,3,-4,5,-1,1,-3,4,0,2],JR=88;
