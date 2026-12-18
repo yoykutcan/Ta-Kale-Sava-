@@ -21,7 +21,19 @@ canvas{display:block}
 .settingChoice{display:flex;gap:8px}
 .settingChoice button,.settingToggle,#settingsClose{border:1px solid #92713c;border-radius:8px;background:#252b39;color:#f3e9d2;padding:9px 11px;font-weight:600}
 .settingChoice button.active,.settingToggle.active{background:#d5a743;color:#211506;border-color:#ffe19a}
-#volumeRange{width:100%;accent-color:#e8c25a}
+#volumeRange,#musicVolumeRange,#sfxVolumeRange{width:100%;accent-color:#e8c25a}
+body.largeText #menu p,body.largeText .settingRow,body.largeText #pbox{font-size:1.16em!important}
+body.highContrast{filter:contrast(1.18) saturate(1.08)}
+#menu{background:radial-gradient(ellipse at 50% 34%,rgba(105,76,36,.34),transparent 42%),radial-gradient(ellipse at center,rgba(20,28,43,.92),rgba(3,7,15,.98)),linear-gradient(135deg,#101b2d,#080c14);border:1px solid rgba(232,194,90,.28);box-shadow:inset 0 0 90px rgba(0,0,0,.65)}
+#menu::before{content:"";position:absolute;inset:12px;border:1px solid rgba(232,194,90,.35);border-radius:18px;pointer-events:none;box-shadow:inset 0 0 34px rgba(232,194,90,.06)}
+#menu h1{font-family:Georgia,serif;font-size:clamp(32px,5vw,52px);letter-spacing:3px;text-shadow:0 2px 0 #5a2a10,0 5px 0 #2c1a10,0 12px 28px #000}
+#mbtn{border:1px solid #ffe4a0;border-radius:12px;background:linear-gradient(180deg,#f6d77f 0%,#c18a32 55%,#87541d 100%);box-shadow:0 5px 0 #4a300a,0 12px 28px rgba(0,0,0,.45);transition:transform .14s,filter .14s}
+#mbtn:active,#mmore button:active,.settingChoice button:active{transform:translateY(2px);filter:brightness(1.15)}
+#mmus,#mmore button,.settingChoice button,.settingToggle,#settingsClose,#pbox button{border-radius:10px;transition:background .15s,transform .15s,border-color .15s}
+#mmore button{background:linear-gradient(180deg,rgba(53,66,85,.96),rgba(23,31,45,.96));border-color:rgba(232,194,90,.65);box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#settingsPanel,#pbox{backdrop-filter:blur(16px);border-color:rgba(240,202,105,.8);box-shadow:0 18px 48px rgba(0,0,0,.6),inset 0 1px rgba(255,255,255,.06)}
+#settingsBtn{box-shadow:0 5px 18px rgba(0,0,0,.45);backdrop-filter:blur(10px)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 #settingsClose{width:100%;margin-top:10px;background:#8b5b25;color:#fff1d0}
 #mmore{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0 auto;max-width:640px}
 #mmore button{padding:8px 12px;font-size:14px;border:1px solid #c79b43;border-radius:8px;background:rgba(37,43,57,.9);color:#f3e9d2;font-weight:600}
@@ -54,6 +66,12 @@ canvas{display:block}
  <div class="settingRow"><span>Düşük performans modu</span><button class="settingToggle" id="perfToggle">Kapalı</button></div>
  <div class="settingRow"><label for="volumeRange">Genel ses seviyesi</label><strong id="volumeValue">60%</strong></div>
  <input id="volumeRange" type="range" min="0" max="100" value="60">
+ <div class="settingRow"><label for="musicVolumeRange">Müzik seviyesi</label><strong id="musicVolumeValue">80%</strong></div>
+ <input id="musicVolumeRange" type="range" min="0" max="100" value="80">
+ <div class="settingRow"><label for="sfxVolumeRange">Efekt seviyesi</label><strong id="sfxVolumeValue">70%</strong></div>
+ <input id="sfxVolumeRange" type="range" min="0" max="100" value="70">
+ <div class="settingRow"><span>Büyük yazılar</span><button class="settingToggle" id="largeTextToggle">Kapalı</button></div>
+ <div class="settingRow"><span>Yüksek kontrast</span><button class="settingToggle" id="contrastToggle">Kapalı</button></div>
  <button id="settingsClose">Kapat</button>
 </div>
 <script>
@@ -94,8 +112,8 @@ try{best=+localStorage.getItem('tks_best')||0}catch(e){}
 const rnd=(a,b)=>a+Math.random()*(b-a);
 
 /* ===== SES ===== */
-let AC=null,NB=null,master=null,musicBus=null,sfxBus=null,musicOn=true,sfxOn=true,volumeLevel=.6,mstep=0,nextT=0,musicTimer=null,enemyAmmoBag=[],lastEnemyAmmo=-1;
-try{musicOn=localStorage.getItem('tks_music')!=='false';sfxOn=localStorage.getItem('tks_sfx')!=='false';{const vs=localStorage.getItem('tks_volume');volumeLevel=Math.max(0,Math.min(1,vs===null?.6:Number(vs)))}ctrl=localStorage.getItem('tks_ctrl')==='joystick'?'joystick':'slingshot';{const pf=localStorage.getItem('tks_perf');lowPerf=pf===null?((navigator.hardwareConcurrency||8)<=4):pf==='true'}}catch(e){}
+let AC=null,NB=null,master=null,musicBus=null,sfxBus=null,musicOn=true,sfxOn=true,volumeLevel=.6,musicVolume=.8,sfxVolume=.7,largeText=false,highContrast=false,mstep=0,nextT=0,musicTimer=null,enemyAmmoBag=[],lastEnemyAmmo=-1;
+try{musicOn=localStorage.getItem('tks_music')!=='false';sfxOn=localStorage.getItem('tks_sfx')!=='false';{const vs=localStorage.getItem('tks_volume');volumeLevel=Math.max(0,Math.min(1,vs===null?.6:Number(vs)))}musicVolume=Math.max(0,Math.min(1,Number(localStorage.getItem('tks_music_volume')??.8)));sfxVolume=Math.max(0,Math.min(1,Number(localStorage.getItem('tks_sfx_volume')??.7)));largeText=localStorage.getItem('tks_large_text')==='true';highContrast=localStorage.getItem('tks_high_contrast')==='true';ctrl=localStorage.getItem('tks_ctrl')==='joystick'?'joystick':'slingshot';{const pf=localStorage.getItem('tks_perf');lowPerf=pf===null?((navigator.hardwareConcurrency||8)<=4):pf==='true'}}catch(e){}
 function ensureAudio(){
  if(!AC){try{
   AC=new (window.AudioContext||window.webkitAudioContext)();
@@ -128,19 +146,23 @@ function sched(step,t){const i=step%32,bar=Math.floor(step/4)%8,mel=(CL&&CL.nigh
 function stepLen(){const base=.25*(1-(CL?CL.th:0)*.012);return(playing()&&shots<=2)?base*.92:base}
 function musicTick(){if(!AC||AC.state!=='running'||!musicOn)return;while(nextT<AC.currentTime+.22){sched(mstep%32,nextT);nextT+=stepLen();mstep++}}
 function startMusic(){if(!AC||!musicOn)return;if(AC.state==='suspended'){AC.resume().then(()=>startMusic()).catch(()=>{});return}nextT=AC.currentTime+.06;musicTick()}
-function applyAudioSettings(){if(!AC||!musicBus||!sfxBus)return;musicBus.gain.setTargetAtTime(musicOn?volumeLevel*.9:0,AC.currentTime,.08);sfxBus.gain.setTargetAtTime(sfxOn?volumeLevel*.5:0,AC.currentTime,.08)}
+function applyAudioSettings(){if(!AC||!musicBus||!sfxBus)return;musicBus.gain.setTargetAtTime(musicOn?volumeLevel*musicVolume*.9:0,AC.currentTime,.08);sfxBus.gain.setTargetAtTime(sfxOn?volumeLevel*sfxVolume*.5:0,AC.currentTime,.08)}
 function saveSetting(k,v){try{localStorage.setItem(k,String(v))}catch(e){}}
 const settingsBtn=document.getElementById('settingsBtn'),settingsPanel=document.getElementById('settingsPanel');
-const sfxToggle=document.getElementById('sfxToggle'),musicToggle=document.getElementById('musicToggle'),volumeRange=document.getElementById('volumeRange'),volumeValue=document.getElementById('volumeValue');
+const sfxToggle=document.getElementById('sfxToggle'),musicToggle=document.getElementById('musicToggle'),volumeRange=document.getElementById('volumeRange'),volumeValue=document.getElementById('volumeValue'),musicVolumeRange=document.getElementById('musicVolumeRange'),musicVolumeValue=document.getElementById('musicVolumeValue'),sfxVolumeRange=document.getElementById('sfxVolumeRange'),sfxVolumeValue=document.getElementById('sfxVolumeValue'),largeTextToggle=document.getElementById('largeTextToggle'),contrastToggle=document.getElementById('contrastToggle');
 const ctrlSling=document.getElementById('ctrlSling'),ctrlJoy=document.getElementById('ctrlJoy'),perfToggle=document.getElementById('perfToggle');
 function syncTouchControls(){}
-function refreshSettingsUI(){sfxToggle.textContent=sfxOn?'Açık':'Kapalı';sfxToggle.classList.toggle('active',sfxOn);musicToggle.textContent=musicOn?'Açık':'Kapalı';musicToggle.classList.toggle('active',musicOn);volumeRange.value=Math.round(volumeLevel*100);volumeValue.textContent=Math.round(volumeLevel*100)+'%';mmus.textContent='Müzik: '+(musicOn?'Açık':'Kapalı');ctrlSling.classList.toggle('active',ctrl==='slingshot');ctrlJoy.classList.toggle('active',ctrl==='joystick');perfToggle.textContent=lowPerf?'Açık':'Kapalı';perfToggle.classList.toggle('active',lowPerf)}
+function refreshSettingsUI(){sfxToggle.textContent=sfxOn?'Açık':'Kapalı';sfxToggle.classList.toggle('active',sfxOn);musicToggle.textContent=musicOn?'Açık':'Kapalı';musicToggle.classList.toggle('active',musicOn);volumeRange.value=Math.round(volumeLevel*100);volumeValue.textContent=Math.round(volumeLevel*100)+'%';musicVolumeRange.value=Math.round(musicVolume*100);musicVolumeValue.textContent=Math.round(musicVolume*100)+'%';sfxVolumeRange.value=Math.round(sfxVolume*100);sfxVolumeValue.textContent=Math.round(sfxVolume*100)+'%';largeTextToggle.textContent=largeText?'Açık':'Kapalı';largeTextToggle.classList.toggle('active',largeText);contrastToggle.textContent=highContrast?'Açık':'Kapalı';contrastToggle.classList.toggle('active',highContrast);document.body.classList.toggle('largeText',largeText);document.body.classList.toggle('highContrast',highContrast);mmus.textContent='Müzik: '+(musicOn?'Açık':'Kapalı');ctrlSling.classList.toggle('active',ctrl==='slingshot');ctrlJoy.classList.toggle('active',ctrl==='joystick');perfToggle.textContent=lowPerf?'Açık':'Kapalı';perfToggle.classList.toggle('active',lowPerf)}
 function setMusicEnabled(v){musicOn=v;saveSetting('tks_music',musicOn);ensureAudio();applyAudioSettings();if(musicOn)startMusic();refreshSettingsUI()}
 settingsBtn.onclick=()=>settingsPanel.classList.toggle('open');
 document.getElementById('settingsClose').onclick=()=>settingsPanel.classList.remove('open');
 sfxToggle.onclick=()=>{sfxOn=!sfxOn;saveSetting('tks_sfx',sfxOn);ensureAudio();applyAudioSettings();refreshSettingsUI()};
 musicToggle.onclick=()=>setMusicEnabled(!musicOn);
 volumeRange.oninput=()=>{volumeLevel=Number(volumeRange.value)/100;saveSetting('tks_volume',volumeLevel);ensureAudio();applyAudioSettings();refreshSettingsUI()};
+musicVolumeRange.oninput=()=>{musicVolume=Number(musicVolumeRange.value)/100;saveSetting('tks_music_volume',musicVolume);ensureAudio();applyAudioSettings();refreshSettingsUI()};
+sfxVolumeRange.oninput=()=>{sfxVolume=Number(sfxVolumeRange.value)/100;saveSetting('tks_sfx_volume',sfxVolume);ensureAudio();applyAudioSettings();refreshSettingsUI()};
+largeTextToggle.onclick=()=>{largeText=!largeText;saveSetting('tks_large_text',largeText);refreshSettingsUI()};
+contrastToggle.onclick=()=>{highContrast=!highContrast;saveSetting('tks_high_contrast',highContrast);refreshSettingsUI()};
 mmus.onclick=()=>setMusicEnabled(!musicOn);
 ctrlSling.onclick=()=>{ctrl='slingshot';joy=null;saveSetting('tks_ctrl',ctrl);refreshSettingsUI()};
 ctrlJoy.onclick=()=>{ctrl='joystick';drag=null;saveSetting('tks_ctrl',ctrl);refreshSettingsUI()};
