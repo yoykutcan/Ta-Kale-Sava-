@@ -704,7 +704,7 @@ function draw(){
  if(lv){const previewPower=sel===3?.82:1;drawPath(PP.x+Math.cos(Math.atan2(lv.vy,lv.vx))*81,PP.y+Math.sin(Math.atan2(lv.vy,lv.vx))*81,lv.vx*previewPower,lv.vy*previewPower);if(drag){ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=2;ctx.setLineDash([6,6]);ctx.beginPath();ctx.moveTo(drag.sx,drag.sy);ctx.lineTo(drag.cx,drag.cy);ctx.stroke();ctx.setLineDash([])}}
  for(const sw of shockwaves){
   const a=Math.max(0,sw.life/sw.maxLife);
-  ctx.save();ctx.globalAlpha*a;ctx.strokeStyle=sw.col;ctx.lineWidth=lowPerf?2:3.5;
+  ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=sw.col;ctx.lineWidth=lowPerf?2:3.5;
   ctx.beginPath();ctx.ellipse(sw.x,sw.y,sw.r,sw.r*.58,0,0,6.283);ctx.stroke();
   if(!lowPerf){ctx.globalAlpha*=.28;ctx.lineWidth=9;ctx.stroke()}ctx.restore();
  }
