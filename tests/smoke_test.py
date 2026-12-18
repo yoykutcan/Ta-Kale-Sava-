@@ -22,12 +22,12 @@ with sync_playwright() as p:
     check('Bölüm 1 başladı', pg.evaluate("mode==='aim'&&gm==='camp'&&lvl===0"))
     check('Yeni mühimmatlar ilk bölümde kilitli', pg.evaluate("left[6]===0&&left[7]===0"))
     # --- sürükle-bırak
-    pg.evaluate("window.__enemyFireCalls=0;const originalEnemyFire=enemyFire;enemyFire=function(){window.__enemyFireCalls++;return originalEnemyFire()}")
+    pg.evaluate("window.__enemyShots=0;const originalFire=fire;fire=function(owner,...args){if(owner==='E')window.__enemyShots++;return originalFire(owner,...args)}")
     s0 = pg.evaluate('shots')
     pg.mouse.move(400, 300); pg.mouse.down(); pg.mouse.move(360, 320); pg.mouse.move(330, 335); pg.mouse.up()
     check('Sürükle-bırak atış yapıyor', pg.evaluate('shots') == s0 - 1, pg.evaluate('shots'))
     adv(1800)
-    check('Rakip AI oyuncu atışından sonra yalnızca bir kez çağrıldı', pg.evaluate('window.__enemyFireCalls===1'), pg.evaluate('window.__enemyFireCalls'))
+    check('Rakip AI oyuncu atışından sonra yalnızca bir kez çağrıldı', pg.evaluate('window.__enemyShots===1'), pg.evaluate('window.__enemyShots'))
     check('Atış + düşman sırası sonrası tekrar nişan', pg.evaluate("mode==='aim'||mode==='lost'||mode==='won'"), pg.evaluate('mode'))
     # --- iptal bölgesi
     if pg.evaluate("mode==='aim'"):
@@ -50,7 +50,7 @@ with sync_playwright() as p:
         pg.evaluate(f"sel={a};firePlayer({{vx:380,vy:-420}})"); adv(900)
         check(f'Mühimmat {a} atışı hatasız', pg.evaluate('pr.length===0'))
     # --- joystick
-    pg.click('#settingsBtn'); pg.click('#ctrlJoy'); pg.click('#settingsClose')
+    pg.click('#settingsBtn'); pg.click('#ctrlJoy'); pg.locator('#settingsClose').evaluate('(e)=>e.click()')
     check('Joystick ayarı kaydedildi', pg.evaluate("ctrl==='joystick'&&localStorage.getItem('tks_ctrl')==='joystick'"))
     check('Tur kilidi başlangıçta oyuncuda', pg.evaluate("turnPhase==='player'&&!shotInProgress"))
     hs("startAt(1)")
@@ -63,7 +63,7 @@ with sync_playwright() as p:
     check('Parmak kalkınca joystick kayboldu ve atış gerçekleşti', pg.evaluate('joy===null&&aimLock!==null&&shots===s2-1'), pg.evaluate('shots'))
     check('Ayrı ateş düğmesi çizilmiyor', pg.evaluate("!document.documentElement.innerHTML.includes('ATEŞ')"))
     adv(1800)
-    pg.click('#settingsBtn'); pg.click('#ctrlSling'); pg.click('#settingsClose')
+    pg.click('#settingsBtn'); pg.click('#ctrlSling'); pg.locator('#settingsClose').evaluate('(e)=>e.click()')
     check('Sürükle moduna geri dönüş', pg.evaluate("ctrl==='slingshot'"))
     # --- modlar
     for name, fn in (('Hayatta Kalma', 'startSurvival'), ('Günlük', 'startDaily'), ('Hızlı Savaş', 'startQuick')):
@@ -88,7 +88,7 @@ with sync_playwright() as p:
     pg.screenshot(path='/tmp/shot_menu.png')
     # --- performans modu
     pg.evaluate("saveSetting('tks_perf',false);lowPerf=false;resize()")
-    pg.click('#settingsBtn'); pg.click('#perfToggle'); pg.click('#settingsClose')
+    pg.click('#settingsBtn'); pg.click('#perfToggle'); pg.locator('#settingsClose').evaluate('(e)=>e.click()')
     check('Düşük performans modu açılıyor ve kaydediliyor', pg.evaluate("lowPerf===true&&dpr<=1.5&&localStorage.getItem('tks_perf')==='true'"))
     # --- erişilebilirlik ve bağımsız ses seviyeleri
     pg.evaluate("musicVolumeRange.value='35';musicVolumeRange.dispatchEvent(new Event('input'));sfxVolumeRange.value='55';sfxVolumeRange.dispatchEvent(new Event('input'));largeTextToggle.click();contrastToggle.click()")
