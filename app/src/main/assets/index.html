@@ -312,7 +312,9 @@ function toWorld(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.lef
 function launchVec(d){const dx=d.sx-d.cx,dy=d.sy-d.cy,dist=Math.hypot(dx,dy);if(dist<18)return null;const sp=Math.min(dist,220)*3.1;return{vx:dx/dist*sp,vy:dy/dist*sp}}
 function btnX(i){return 18+(i%4)*232}
 function btnY(i){return WH-84+Math.floor(i/4)*40}
-function firePlayer(v){if(!v||mode!=='aim'||turnPhase!=='player'||shotInProgress||shots<=0)return;if(!Number.isInteger(sel)||!AM[sel])sel=0;shotInProgress=true;shots--;if(left[sel]<900)left[sel]--;fire('P',v.vx,v.vy,sel);if(left[sel]<=0)sel=0}
+function hasSpecialAmmo(){return left.slice(1).some(n=>n>0)}
+ function hasAnyAmmo(){return shots>0||hasSpecialAmmo()}
+ function firePlayer(v){if(!v||mode!=='aim'||turnPhase!=='player'||shotInProgress)return;if(!Number.isInteger(sel)||!AM[sel])sel=0;if(sel===0&&shots<=0){const next=left.findIndex((n,i)=>i>0&&n>0);if(next<0)return;sel=next}if(sel>0&&left[sel]<=0)return;if(sel===0&&shots<=0)return;shotInProgress=true;if(shots>0)shots--;if(left[sel]<900)left[sel]--;fire('P',v.vx,v.vy,sel);if(left[sel]<=0)sel=0}
 function cancelZone(p){return p.x>220&&p.x<380&&p.y>350&&p.y<WH}
 function chooseAmmoAt(p){for(let i=0;i<AM.length;i++){const x=btnX(i),y=btnY(i);if(p.x>=x&&p.x<=x+222&&p.y>=y&&p.y<=y+36){if(left[i]>0){sel=i;if(i===7)toast('Sıçrayan mühimmat zemine çarpınca iki kez seker.');if(i===6)toast('Buz mühimmatı isabet ettiği yapıların üzerinde buz tabakası oluşturur.');if(AC)tone(520,.09,'sine',.05,AC.currentTime)}else{toastTxt='Bu mühimmat henüz kullanılamıyor';toastT=1.2}return true}}return false}
 function joyVec(j){const dx=j.sx-j.cx,dy=j.sy-j.cy,dist=Math.hypot(dx,dy);if(dist<7)return null;const dead=7,raw=Math.max(0,Math.min(1,(dist-dead)/(JR-dead))),k=raw*raw*(3-2*raw),sp=k*220*3.1;return{vx:dx/dist*sp,vy:dy/dist*sp}}
@@ -404,8 +406,8 @@ function newWind(){const o=W;if(CL.wind===0&&CL.th<2){W=0;return}W=Math.max(-2,M
 function afterShot(owner){
  if(ended)return;shotInProgress=false;mode='resolving';if(owner==='P'&&shotBreak>=8)unlock('big');
  if(owner==='P'){
-  if(shots<=0)schedule(1.2,()=>endGame(false,'Mermilerin tükendi!'));
-  else{turnPhase='enemy';newWind();eq=0;schedule(.8,()=>{if(ended||turnPhase!=='enemy')return;catE.ta=COCK;schedule(.6,enemyFire)})}
+  if(!hasAnyAmmo())schedule(1.2,()=>endGame(false,'Tüm mühimmatın tükendi!'));
+  else{if(shots<=0&&sel===0){const next=left.findIndex((n,i)=>i>0&&n>0);if(next>0)sel=next}turnPhase='enemy';newWind();eq=0;schedule(.8,()=>{if(ended||turnPhase!=='enemy')return;catE.ta=COCK;schedule(.6,enemyFire)})}
  }else{turnPhase='player';eq=0;schedule(.5,()=>{if(!ended&&turnPhase==='player'){newWind();mode='aim'}})}
 }
 function solidAt(x,y){for(const c of ALLC)for(const b of c.list)if(b.st==='solid'&&x>b.x&&x<b.x+CW&&y>b.y&&y<b.y+CH)return true;return false}
