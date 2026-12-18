@@ -21,3 +21,10 @@ Projede yapılan önemli değişiklikler en yeniden eskiye doğru buraya yazıl�
 - Mevcut oyun ve Android kaynak kodlarına bu kayıt kapsamında müdahale edilmedi.
 - Mevcut GitHub Actions akışının Debug APK ürettiği belgelendi.
 - Test: Markdown dokümantasyon dosyaları eklendi; Android APK derlemesi bu dokümantasyon değişikliği kapsamında çalıştırılmadı.
+
+
+## 2026-12-18 (dal: feature/controls-turn-system-polish)
+- **Tur güvenliği:** Oyuncu/rakip tur fazı ve atış kilidi eklendi. Rakibin zorluk seviyesine göre aynı oyuncu atışından sonra art arda 2-3 atış yapmasına neden olan ek atış döngüsü kaldırıldı. Sekmeli/çoklu mermili mühimmat tek atış eylemi olarak çözülür.
+- **Joystick:** Ayrı ATEŞ düğmesi kaldırıldı. Joystick sürüklenirken yumuşatılmış hedef takibi uygulanır; parmak bırakıldığında nişanlanan atış yapılır. Ölü bölge ve hassasiyet eğrisi iyileştirildi.
+- **Testler:** Smoke testleri yeni joystick bırakınca ateş davranışına ve tek rakip AI çağrısı beklentisine uyarlandı. JavaScript sözdizimi derleme kontrolü başarılı. Playwright/Android cihaz testi bu ortamda henüz çalıştırılmadı.
+- **Güvenlik:** Yalnızca oyun HTML'i, smoke testleri ve proje dokümantasyonu değiştirildi. Android imzalama, GitHub Secrets, build.yml ve release.yml değiştirilmedi.
