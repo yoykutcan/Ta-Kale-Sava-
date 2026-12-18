@@ -59,4 +59,5 @@ Bu dosya başlangıç ortak bağlamı olarak oluşturuldu. Her önemli mimari ve
 - Tur yönetimi \`turnPhase\` ve \`shotInProgress\` kilitleriyle korunur. Her oyuncu atışından sonra en fazla bir rakip atışına izin verilir; AI kişiliğinin \`ex\` alanı artık aynı oyuncu turunda ekstra atış oluşturmaz.
 - Çoklu mermili mühimmatın (ör. Üçlü) tüm mermileri tek atış eylemi içinde çözülür.
 - JavaScript kaynak sözdizimi kontrolü yapıldı. Playwright ve gerçek Android cihaz testleri henüz çalıştırılmadı.
-- Sonraki işler: smoke test çalıştırma, debug APK build, cihaz testi, görsel/erişilebilirlik/ses aşamaları. Oyun motoru henüz değiştirilmedi.
+- Ana menü/ayar panellerine görsel cilalama, büyük yazı ve yüksek kontrast seçenekleri; müzik/efekt sesleri için ayrı seviye ayarları eklendi. Ayarlar localStorage'da saklanır.
+- Sonraki işler: smoke test çalıştırma, debug APK build, cihaz testi, savaş sahnesi/kale/mermi efektleri için kapsamlı görsel çalışma. Oyun motoru henüz değiştirilmedi.
