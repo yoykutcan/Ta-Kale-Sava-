@@ -47,6 +47,6 @@ Bu dosya, sıradaki işleri ve AI değiştirirken nereden devam edileceğini gö
 
 ## 2026-12-18 kısa süreli geliştirme oturumu
 - Son kaynak: feature/progression-modes-ammo-perf.
-- Nişan fiziği, özel mühimmat ve AI yedek hedef düzeltmeleri tamamlandı; 47/47 test geçti. Son duman görseli değişikliği için yeni test/build çalışıyor.
+- Nişan fiziği, özel mühimmat ve AI yedek hedef düzeltmeleri tamamlandı; 47/47 test geçti; son duman görseli ve AI yedek hedefi dâhil güncel debug APK derlemesi başarılı.
 - Debug APK test amaçlı üretildi. Ana sürümle imza uyumu yok; mevcut kurulum kaldırılmamalı.
 - PR #7 açık; main dalına birleştirme yapılmadı. Gerçek Android cihaz testi ve kullanıcının merge onayı bekleniyor.
