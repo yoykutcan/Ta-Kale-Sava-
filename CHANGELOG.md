@@ -67,5 +67,5 @@ Projede yapılan önemli değişiklikler en yeniden eskiye doğru buraya yazıl�
 ## 2026-12-18 (rakip hedef seçimi ve son doğrulama)
 - **Rakip AI:** Ana kale çekirdeğine uygun yörünge bulamazsa ikinci erişilebilir yapı hedefini de dener; boşuna atış yapma olasılığı azaltıldı. Kişiliğe göre alt yapı hedefi seçimi korundu.
 - **Görsel:** Yanmakta olan blokların duman sütunları daha görünür hâle getirildi; nişan ipucu mancınıkların üstünden kaldırıldı.
-- **Test:** Rakip AI yedek hedef testi dâhil 47/47 Chromium testi geçti (commit b908d0c). Son duman yoğunluğu değişikliği için yeni doğrulama çalışıyor.
-- **APK:** AI yedek hedefini içeren debug APK derlemesi başarılı; en son duman görseli derlemesi bekleniyor.
+- **Test:** Rakip AI yedek hedef testi dâhil 47/47 Chromium testi geçti (commit b908d0c). Son duman yoğunluğu değişikliği dâhil 47/47 Chromium testi geçti (commit 143b0ba).
+- **APK:** AI yedek hedefi, daha görünür duman ve düzeltilmiş nişan ipucunu içeren güncel debug APK derlemesi başarılı (run 50363437648).
