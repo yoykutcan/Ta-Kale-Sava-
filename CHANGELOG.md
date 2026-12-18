@@ -46,3 +46,11 @@ Projede yapılan önemli değişiklikler en yeniden eskiye doğru buraya yazıl�
 - **Harita:** Uzak harabe gözetleme kuleleri, taş kümeleri ve silik eski yol izi eklendi.
 - **Performans:** Parçacık sayısı düşük performans modunda azaltılıyor; şok dalgaları tek hafif çizim katmanı olarak işleniyor.
 - **Test:** Yeni kaynak için otomatik Chromium smoke testleri ve Android debug derlemesi GitHub Actions'ta takip ediliyor. Sonuçlar henüz doğrulanmadı.
+
+
+## 2026-12-18 (nişan fiziği ve mühimmat güvenilirliği)
+- **Mühimmat sayacı:** Özel mühimmat artık normal taş atış hakkından bağımsız tüketilir. Normal taşlar bittiğinde kalan özel mühimmat otomatik seçilir; savaş yalnızca tüm mühimmat tükendiğinde biter.
+- **Nişan önizlemesi:** Yörünge çizgisi artık tahmini çarpışma noktasını hedef halkasıyla gösterir; kale bloğuna çarpma ile zemine düşme görsel olarak ayrılır.
+- **Fizik tutarlılığı:** Nişan önizlemesi rüzgâr, yerçekimi ve mermi hava direncini gerçek atışla aynı 60 Hz adımlarıyla hesaplar.
+- **Regresyon testleri:** Özel mühimmatın normal atış hakkını azaltmaması ve nişan çarpışma işaretinin çizilmesi için testler eklendi. Güncel Actions sonuçları bekleniyor.
+- **Kapsam:** Yalnızca geliştirme dalı değiştirildi; ana dal, imzalama sırları ve yayın iş akışları değiştirilmedi.
