@@ -102,6 +102,17 @@ with sync_playwright() as p:
     pg.evaluate("mainMenu()"); pg.evaluate("SV.coins=1000")
     pg.click('#bShop'); check('Mağaza açılıyor', pg.evaluate("panel.classList.contains('open')"))
     pg.click('[data-act=buy][data-k=bag]'); check('Mağazadan satın alma', pg.evaluate('SV.upg.bag===1&&SV.coins===850'), pg.evaluate('SV.coins'))
+    # --- kendi kalemiz: zırh ve otomatik okçu savunması
+    pg.evaluate("SV.coins=5000;openShop()");
+    check('Mağazada kale zırhı ve okçu kulesi yükseltmeleri görünüyor', pg.locator('[data-k=armor]').count()==1 and pg.locator('[data-k=archer]').count()==1)
+    pg.click('[data-act=buy][data-k=armor]')
+    check('Kale zırhı satın alınıp kaydediliyor', pg.evaluate("SV.upg.armor===1&&SV.coins===4760"))
+    pg.evaluate("startAt(0);const b=cP.list.find(x=>x.st==='solid');window.__armorBefore=b.hp;hurt(b,1,b.x,b.y,80);window.__armorDamage=window.__armorBefore-b.hp")
+    check('Kale zırhı gelen hasarı yüzde 8 azaltıyor', pg.evaluate("Math.abs(window.__armorDamage-.92)<.001"), pg.evaluate("window.__armorDamage"))
+    pg.evaluate("SV.upg.archer=2;const target=cE.list.find(x=>x.st==='solid');window.__archerBefore=target.hp;turnPhase='enemy';shotInProgress=false;window.__queued=[];const oldSchedule=schedule;schedule=(d,fn)=>window.__queued.push(fn);afterShot('E');schedule=oldSchedule;window.__archerDamage=window.__archerBefore-target.hp")
+    check('Okçu kulesi düşman atışından sonra otomatik karşı saldırıyor', pg.evaluate("window.__archerDamage>.53&&window.__archerDamage<.55&&turnPhase==='player'"), pg.evaluate("window.__archerDamage"))
+    pg.reload(); pg.wait_for_timeout(250)
+    check('Yeni savunma yükseltmeleri kayıt yüklemesinde korunuyor', pg.evaluate("SV.upg.armor===1&&SV.upg.archer===0"), pg.evaluate("JSON.stringify(SV.upg)"))
     pg.screenshot(path=os.path.join(ARTIFACTS, 'shot_shop.png')); pg.click('[data-act=close]')
     pg.click('#bAch'); check('Başarımlar açılıyor', 'Başarımlar' in pg.inner_text('#pbox')); pg.click('[data-act=close]')
     pg.click('#bSel'); check('Bölüm seçimi açılıyor', pg.locator('#pbox .grid button').count() == pg.evaluate('LV.length')); pg.click('[data-act=close]')
