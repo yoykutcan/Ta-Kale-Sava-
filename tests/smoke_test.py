@@ -61,13 +61,13 @@ with sync_playwright() as p:
     pg.screenshot(path='/tmp/shot_joystick.png')
     pg.mouse.up()
     check('Parmak kalkınca joystick kayboldu ve ters yönde atış gerçekleşti', pg.evaluate('(expected)=>joy===null&&aimLock!==null&&aimLock.vx<0&&aimLock.vy>0&&shots===expected', s2-1), pg.evaluate('shots'))
+    check('Ayrı ateş düğmesi çizilmiyor', pg.evaluate("!document.documentElement.innerHTML.includes('ATEŞ')"))
+    adv(1800)
     # Joystick taban dairesi içinde bırakılırsa atış iptal edilmelidir.
     if pg.evaluate("mode==='aim'"):
         s_cancel = pg.evaluate('shots')
         pg.mouse.move(140, 260); pg.mouse.down(); pg.mouse.move(150, 255); pg.mouse.up()
-        check('Joystick dairesi içinde bırakınca atış iptal', pg.evaluate('shots===expected&&joy===null', s_cancel))
-    check('Ayrı ateş düğmesi çizilmiyor', pg.evaluate("!document.documentElement.innerHTML.includes('ATEŞ')"))
-    adv(1800)
+        check('Joystick dairesi içinde bırakınca atış iptal', pg.evaluate('(expected)=>shots===expected&&joy===null', s_cancel))
     pg.click('#settingsBtn'); pg.click('#ctrlSling'); pg.locator('#settingsClose').evaluate('(e)=>e.click()')
     check('Sürükle moduna geri dönüş', pg.evaluate("ctrl==='slingshot'"))
     # --- modlar
