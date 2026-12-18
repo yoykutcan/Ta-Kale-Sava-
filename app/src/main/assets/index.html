@@ -390,7 +390,8 @@ function shatter(b,ix,iy,pw){
   parts.push({k:2,x:gx,y:gy,pts:[[a[0]-gx,a[1]-gy],[c2[0]-gx,c2[1]-gy],[mx2-gx,my2-gy]],vx:dx/l*pw*rnd(.5,1.4)+rnd(-30,30),vy:dy/l*pw*rnd(.4,1)-rnd(20,130),rot:0,vr:rnd(-9,9),col:COL[b.t],life:rnd(5,9),max:8,r:1})}
  dust(cx,cy,3);if(Math.random()<.5)noise(.3,.14,1200);
 }
-function hurt(b,amt,ix,iy,pw){if(b.side==='P')amt*=1-(Math.min(3,SV.upg.armor||0)*.08);if(b.frost>0)amt*=1.6;b.hp-=amt;if(b.hp<=0)shatter(b,ix,iy,pw);else{dust(b.x+CW/2,b.y+CH/2,1);for(let i=0;i<3;i++)mk(b.x+rnd(0,CW),b.y+rnd(0,CH),rnd(-60,60),rnd(-90,-20),rnd(.4,.8),COL[b.t],rnd(1.5,2.5),0,500,1)}}
+function castleDamageMultiplier(b){return b.side==='P'?1-(Math.min(3,SV.upg.armor||0)*.08):1}
+function hurt(b,amt,ix,iy,pw){amt*=castleDamageMultiplier(b);if(b.frost>0)amt*=1.6;b.hp-=amt;if(b.hp<=0)shatter(b,ix,iy,pw);else{dust(b.x+CW/2,b.y+CH/2,1);for(let i=0;i<3;i++)mk(b.x+rnd(0,CW),b.y+rnd(0,CH),rnd(-60,60),rnd(-90,-20),rnd(.4,.8),COL[b.t],rnd(1.5,2.5),0,500,1)}}
 function detach(b,vx,vy){if(b.st!=='solid')return;b.st='falling';b.vx=vx;b.vy=vy;b.vr=rnd(-1.5,1.5);dust(b.x+CW/2,b.y+CH,1)}
 function addLightningStrike(x,y){const pts=[{x,y:0}];let px=x,py=0;while(py<y-5){py=Math.min(y-5,py+rnd(18,34));px=x+rnd(-26,26);pts.push({x:px,y:py})}pts.push({x,y});impactBolts.push({pts,life:.42});flash=Math.max(flash,.22);shake=Math.max(shake,7);for(let i=0;i<14;i++)mk(x+rnd(-8,8),y+rnd(-8,8),rnd(-170,170),rnd(-220,30),rnd(.2,.45),'#fff8b0',rnd(2,4),-4,200)}
 function explode(x,y,A,sc){
@@ -506,7 +507,7 @@ function update(dt0){
    if(b.st==='solid'){
     if(b.frost>0)b.frost-=dt;
     if(!supported(c,b))detach(b,rnd(-25,25),0);
-    else if(b.burn>0){b.burn-=dt;b.hp-=.4*dt;if(Math.random()<dt*16)mk(b.x+rnd(0,CW),b.y+rnd(0,6),rnd(-10,10),rnd(-80,-30),rnd(.4,.8),Math.random()<.5?'#ff8a20':'#ffd040',rnd(2,4),-3,-40);if(b.hp<=0)shatter(b,b.x+CW/2,b.y+CH,60)}
+    else if(b.burn>0){b.burn-=dt;b.hp-=.4*dt*castleDamageMultiplier(b);if(Math.random()<dt*16)mk(b.x+rnd(0,CW),b.y+rnd(0,6),rnd(-10,10),rnd(-80,-30),rnd(.4,.8),Math.random()<.5?'#ff8a20':'#ffd040',rnd(2,4),-3,-40);if(b.hp<=0)shatter(b,b.x+CW/2,b.y+CH,60)}
    }else if(b.st==='falling'){
     b.vy+=GRAV*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.rot+=b.vr*dt;
     let hit=null;for(let r=b.r+1;r<c.n;r++){const o=c.g[r][b.c];if(o&&o.st==='solid'){hit=o;break}}
