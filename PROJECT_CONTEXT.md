@@ -60,4 +60,5 @@ Bu dosya başlangıç ortak bağlamı olarak oluşturuldu. Her önemli mimari ve
 - Çoklu mermili mühimmatın (ör. Üçlü) tüm mermileri tek atış eylemi içinde çözülür.
 - JavaScript kaynak sözdizimi kontrolü yapıldı. Playwright ve gerçek Android cihaz testleri henüz çalıştırılmadı.
 - Ana menü/ayar panellerine görsel cilalama, büyük yazı ve yüksek kontrast seçenekleri; müzik/efekt sesleri için ayrı seviye ayarları eklendi. Ayarlar localStorage'da saklanır.
+- Savaş sahnesine ufuk atmosferi, hafif vignette, taş/sıva yüzey detayları ve yan burçlarda dalgalanan sancaklar eklendi. Bunlar mevcut Canvas renderer üzerinde yapıldı; motor değişikliği yapılmadı.
 - Sonraki işler: smoke test çalıştırma, debug APK build, cihaz testi, savaş sahnesi/kale/mermi efektleri için kapsamlı görsel çalışma. Oyun motoru henüz değiştirilmedi.
