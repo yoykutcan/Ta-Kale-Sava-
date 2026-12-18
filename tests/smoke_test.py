@@ -23,9 +23,9 @@ with sync_playwright() as p:
     check('Yeni mühimmatlar ilk bölümde kilitli', pg.evaluate("left[6]===0&&left[7]===0"))
     # --- sürükle-bırak
     pg.evaluate("window.__enemyShots=0;const originalFire=fire;fire=function(owner,...args){if(owner==='E')window.__enemyShots++;return originalFire(owner,...args)}")
-    s0 = pg.evaluate('shots')
-    pg.evaluate("firePlayer({vx:380,vy:-420})")
-    check('Sürükle-bırak atış yapıyor', pg.evaluate('shots') == s0 - 1, pg.evaluate('(expected)=>JSON.stringify({shots,s0:expected,mode,turnPhase,shotInProgress})', s0))
+    shot_probe = pg.evaluate("(()=>{const before={shots,mode,turnPhase,shotInProgress,sel,ammo:AM[sel]};firePlayer({vx:380,vy:-420});return {before,after:{shots,mode,turnPhase,shotInProgress,sel},projectiles:pr.slice(-1).map(p=>({ai:p.ai,owner:p.owner}))}})()")
+    s0 = shot_probe['before']['shots']
+    check('Sürükle-bırak atış yapıyor', shot_probe['after']['shots'] == s0 - 1, json.dumps(shot_probe, ensure_ascii=False))
     adv(1800)
     check('Rakip AI oyuncu atışından sonra yalnızca bir kez çağrıldı', pg.evaluate('window.__enemyShots===1'), pg.evaluate('window.__enemyShots'))
     check('Atış + düşman sırası sonrası tekrar nişan', pg.evaluate("mode==='aim'||mode==='lost'||mode==='won'"), pg.evaluate('mode'))
