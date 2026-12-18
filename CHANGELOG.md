@@ -2,6 +2,12 @@
 
 Projede yapılan önemli değişiklikler en yeniden eskiye doğru buraya yazılır. Her kayıt mümkünse tarih, değişiklik, etkilenen dosyalar ve test sonucunu içermelidir.
 
+## 2026-12-18 — Kayıt güvenliği ve sürümleme
+- Kayıt şeması sürüm 3'e çıkarıldı; eski kayıtlar varsayılanlarla geriye uyumlu biçimde taşınır.
+- Kale zırhı ve okçu kulesi alanları eksik eski yükseltme kayıtlarında güvenli biçimde 0 seviyeden başlatılır; mevcut altın, kampanya ve yıldızlar korunur.
+- Geçerli önceki kayıt her yeni yazımdan önce ayrı yedek anahtarına alınır. Ana kayıt bozuksa geçerli yedekten kurtarma denenir.
+- Otomatik testlere eski kayıt geçişi ve bozuk kayıt/yedek kurtarma senaryoları eklendi. CI doğrulaması bekleniyor.
+
 ## 2026-12-17 (dal: feature/progression-modes-ammo-perf)
 - **İlerleme:** Kampanya ilerlemesi, bölüm yıldızları, altın, mağaza yükseltmeleri ve başarımlar `localStorage` içinde (`tks_save_v2`) kaydedilir. Menüde "Devam Et", "Bölüm Seç", "Yeni Kampanya".
 - **Modlar:** Hayatta Kalma (sonsuz dalga), Günlük Meydan Okuma (tarihe bağlı sabit harita), Hızlı Savaş (rastgele).
