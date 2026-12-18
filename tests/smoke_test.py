@@ -49,6 +49,12 @@ with sync_playwright() as p:
     check('Yeniden açınca "Devam Et" gösteriyor', pg.inner_text('#mbtn').startswith('Devam Et — Bölüm 2'), pg.inner_text('#mbtn'))
     pg.click('#mbtn'); pg.wait_for_timeout(100)
     check('Devam Et 2. bölümden başlatıyor', pg.evaluate('lvl===1'))
+    # --- kayıt şeması sürümleme, eski kayıt geçişi ve yedekten kurtarma
+    pg.evaluate("""window.__savedBefore=localStorage.getItem('tks_save_v2');localStorage.setItem('tks_save_v2',JSON.stringify({camp:2,coins:321,upg:{bag:1,base:2},stars:[1,2]}));loadSave()""")
+    check('Eski kayıt yeni şemaya güvenle taşınıyor', pg.evaluate("SV.schemaVersion===3&&SV.camp===2&&SV.coins===321&&SV.upg.bag===1&&SV.upg.base===2&&SV.upg.armor===0&&SV.upg.archer===0"), pg.evaluate("JSON.stringify({v:SV.schemaVersion,camp:SV.camp,coins:SV.coins,upg:SV.upg})"))
+    pg.evaluate("writeSave();window.__migrated=localStorage.getItem('tks_save_v2');window.__backup=localStorage.getItem('tks_save_v2_backup');localStorage.setItem('tks_save_v2','{broken-json');loadSave()")
+    check('Bozuk ana kayıt varsa yedekten ilerleme kurtarılıyor', pg.evaluate("SV.schemaVersion===3&&SV.camp===2&&SV.coins===321&&SV.upg.bag===1"), pg.evaluate("JSON.stringify({camp:SV.camp,coins:SV.coins,upg:SV.upg})"))
+    pg.evaluate("localStorage.setItem('tks_save_v2',window.__migrated);localStorage.setItem('tks_save_v2_backup',window.__backup);loadSave()")
     # --- yeni mühimmat testi (4. bölüm = indeks 3: Buz, 7. bölüm: Sıçrayan)
     for L_, a in ((3, 6), (6, 7)):
         hs(f"SV.camp=11;startAt({L_})")
