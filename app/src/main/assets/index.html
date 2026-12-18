@@ -723,13 +723,16 @@ function drawPath(x,y,vx,vy){
  }
  // Tahmini çarpışma noktası: oyuncu atışını bırakmadan önce hedefini görür.
  if(impact){
-  ctx.save();ctx.globalAlpha=.82;ctx.strokeStyle=impact.blocked?'#ffd36b':'#e8e0ca';ctx.lineWidth=1.7;
-  ctx.beginPath();ctx.arc(impact.x,impact.y,7,0,6.283);ctx.stroke();
-  ctx.globalAlpha=.48;ctx.beginPath();ctx.arc(impact.x,impact.y,12,0,6.283);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(impact.x-16,impact.y);ctx.lineTo(impact.x-9,impact.y);
-  ctx.moveTo(impact.x+9,impact.y);ctx.lineTo(impact.x+16,impact.y);
-  ctx.moveTo(impact.x,impact.y-16);ctx.lineTo(impact.x,impact.y-9);
-  ctx.moveTo(impact.x,impact.y+9);ctx.lineTo(impact.x,impact.y+16);ctx.stroke();ctx.restore();
+  // Mühimmat kartları alt bölgeyi kapatıyorsa işareti biraz yukarı taşı, bağlantı çizgisiyle gerçek noktayı koru.
+  const markY=Math.min(impact.y,WH-104),linkY=Math.min(impact.y,WH-86);
+  ctx.save();ctx.strokeStyle=impact.blocked?'#ffd36b':'#e8e0ca';ctx.lineWidth=1.7;
+  if(markY<impact.y){ctx.globalAlpha=.38;ctx.beginPath();ctx.moveTo(impact.x,markY+8);ctx.lineTo(impact.x,linkY);ctx.stroke()}
+  ctx.globalAlpha=.82;ctx.beginPath();ctx.arc(impact.x,markY,7,0,6.283);ctx.stroke();
+  ctx.globalAlpha=.48;ctx.beginPath();ctx.arc(impact.x,markY,12,0,6.283);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(impact.x-16,markY);ctx.lineTo(impact.x-9,markY);
+  ctx.moveTo(impact.x+9,markY);ctx.lineTo(impact.x+16,markY);
+  ctx.moveTo(impact.x,markY-16);ctx.lineTo(impact.x,markY-9);
+  ctx.moveTo(impact.x,markY+9);ctx.lineTo(impact.x,markY+16);ctx.stroke();ctx.restore();
  }
 }
 function integrity(c){let s=0;for(const b of c.list)if(b.st==='solid')s++;return s/c.list.length}
