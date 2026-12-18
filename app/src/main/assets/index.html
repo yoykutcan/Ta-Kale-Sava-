@@ -503,7 +503,11 @@ const L=CL;
 }
 function mkLayer(){const c=document.createElement('canvas'),k=Math.min(sc*dpr,lowPerf?1.25:2);c.width=Math.max(2,Math.round(WW*k));c.height=Math.max(2,Math.round(WH*k));const x=c.getContext('2d');x.setTransform(k,0,0,k,0,0);return{c:c,x:x}}
 function buildBG(){if(!CL)return;const keep=ctx,A=mkLayer(),B=mkLayer();try{ctx=A.x;drawSky();ctx=B.x;drawLand()}finally{ctx=keep}bgA=A.c;bgB=B.c}
-function drawBG(){if(!bgA)buildBG();ctx.drawImage(bgA,0,0,WW,WH);drawSkyDyn();ctx.drawImage(bgB,0,0,WW,WH);drawBGDyn2()}
+function drawBG(){if(!bgA)buildBG();ctx.drawImage(bgA,0,0,WW,WH);drawSkyDyn();ctx.drawImage(bgB,0,0,WW,WH);drawBGDyn2();
+ // Sinematik atmosfer: ufuk parıltısı ve kenar gölgesi, düşük modda daha hafif.
+ const haze=ctx.createLinearGradient(0,GY-150,0,GY+30);haze.addColorStop(0,'rgba(255,224,178,0)');haze.addColorStop(1,CL.night?'rgba(80,105,160,.10)':'rgba(255,224,178,.13)');ctx.fillStyle=haze;ctx.fillRect(0,GY-150,WW,180);
+ if(!lowPerf){const vg=ctx.createRadialGradient(WW/2,WH*.48,WH*.18,WW/2,WH*.48,WW*.68);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(3,7,16,.30)');ctx.fillStyle=vg;ctx.fillRect(0,0,WW,WH)}
+}
 function drawWeather(){
  const L=CL;
  for(const a of amb){
@@ -536,6 +540,17 @@ function drawCell(b,ex){
   ctx.beginPath();ctx.moveTo(w/2+3,h*.05);ctx.quadraticCurveTo(w/2+13,-16,w/2+4,-22);ctx.quadraticCurveTo(w/2+9,-8,w/2-1,-2);ctx.fill();ctx.stroke();
   ctx.beginPath();ctx.moveTo(w/2-3,h*.1);ctx.quadraticCurveTo(w/2-12,-10,w/2-5,-18);ctx.quadraticCurveTo(w/2-7,-6,w/2,0);ctx.fill();ctx.stroke();
   ctx.fillStyle='#2a1e16';ctx.beginPath();ctx.arc(w/2-1,h*.05,1.2,0,6.283);ctx.fill()}
+ // Taş ve sıva yüzeylerine hafif, deterministik doku ayrıntıları.
+ const seed=((b.c*17+b.r*31+(b.t.charCodeAt(0)*7))%19)/19;
+ if(t==='s'||t==='w'||t==='r'){
+  ctx.fillStyle='rgba(255,255,255,'+(t==='s'?.09:.055)+')';
+  ctx.fillRect(2,2,w-4,1);
+  ctx.fillStyle='rgba(0,0,0,.08)';
+  ctx.fillRect(2,h-2,w-4,1);
+  ctx.fillStyle=t==='s'?'rgba(42,48,58,.16)':'rgba(70,48,28,.12)';
+  ctx.fillRect(3+seed*8,5,2,1);ctx.fillRect(12+seed*5,13,3,1);
+  if(seed>.66){ctx.strokeStyle='rgba(25,22,18,.22)';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(5+seed*5,4);ctx.lineTo(8+seed*5,8);ctx.lineTo(6+seed*5,12);ctx.stroke()}
+ }
  if(b.hp<b.mhp){const n=Math.ceil((1-b.hp/b.mhp)*b.cr.length);
   for(let i=0;i<n;i++){const p=b.cr[i];ctx.strokeStyle='rgba(255,255,255,.22)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p[0][0]+.8,p[0][1]);for(let k=1;k<p.length;k++)ctx.lineTo(p[k][0]+.8,p[k][1]);ctx.stroke();
    ctx.strokeStyle='rgba(12,10,8,.9)';ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(p[0][0],p[0][1]);for(let k=1;k<p.length;k++)ctx.lineTo(p[k][0],p[k][1]);ctx.stroke()}}
@@ -550,6 +565,16 @@ function drawCastle(c){
   if(b.st==='solid'){ctx.translate(b.x,b.y);drawCell(b,{l:!sl(b.r,b.c-1),r:!sl(b.r,b.c+1),t:!sl(b.r-1,b.c)})}
   else{ctx.translate(b.x+CW/2,b.y+CH/2);ctx.rotate(b.rot);ctx.translate(-CW/2,-CH/2);drawCell(b,{l:1,r:1,t:1})}
   ctx.restore()}
+ // Yan burçlarda dalgalanan sancaklar, kalelerin siluetini güçlendirir.
+ if(c.side!=='M'){
+  const flagColor=c.side==='P'?'#397ed0':'#d34a3e';
+  for(const col of [1,7]){
+   let top=null;for(let r=0;r<c.n;r++){const block=c.g[r]&&c.g[r][col];if(block&&block.st==='solid'){top=block;break}}
+   if(top){const fx=top.x+CW/2,fy=top.y-2;ctx.strokeStyle='#49331d';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(fx,fy);ctx.lineTo(fx,fy-22);ctx.stroke();
+    ctx.fillStyle=flagColor;ctx.beginPath();ctx.moveTo(fx+1,fy-21);ctx.lineTo(fx+14,fy-17+Math.sin(time*5+col)*1.8);ctx.lineTo(fx+1,fy-11);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(255,230,170,.55)';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(fx+2,fy-20);ctx.lineTo(fx+11,fy-17+Math.sin(time*5+col)*1.8);ctx.stroke()}
+  }
+ }
  const k=c.keep;if(c.side!=='M'&&k&&k.st==='solid'){const x=k.x+CW/2,y=k.y-22;ctx.fillStyle=c.side==='P'?'#2f74d0':'#d23b3b';ctx.beginPath();ctx.moveTo(x+14,y);
   for(let i=0;i<=5;i++)ctx.lineTo(x+14+i*4,y+2+Math.sin(time*6-i*.9)*2.5);for(let i=5;i>=0;i--)ctx.lineTo(x+14+i*4,y+9+Math.sin(time*6-i*.9)*2.5);ctx.closePath();ctx.fill();
   ctx.strokeStyle='#4a3520';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x+14,y-4);ctx.lineTo(x+14,y+18);ctx.stroke()}
