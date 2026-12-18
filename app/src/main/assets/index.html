@@ -390,8 +390,10 @@ function solveShot(tg,ax){const tx=tg.x+CW/2,ty=tg.y+CH/2;let best=null;
 function enemyFire(){
  if(ended||turnPhase!=='enemy'||shotInProgress)return;const L=CL,pe=PERS[L.pi||0],live=cP.list.filter(b=>b.st==='solid');if(!live.length){turnPhase='player';mode='aim';return}
  const pool=live.filter(b=>b.t==='K'||b.r<=2),ranked=(pool.length?pool:live).slice().sort((a,b)=>a.r-b.r+((Math.abs(a.c-4)-Math.abs(b.c-4))*.08));
- const tgs=[cP.keep&&cP.keep.st==='solid'?cP.keep:ranked[0]];
- if(pe.base){const low=live.filter(b=>b.t!=='K'&&b.r>=cP.n-3).sort((a,b)=>Math.abs(a.c-4)-Math.abs(b.c-4));if(low.length)tgs.unshift(low[0])}
+ const primary=cP.keep&&cP.keep.st==='solid'?cP.keep:ranked[0],tgs=[primary];
+ // Kale çekirdeği kapalıysa veya rüzgâr/engel yüzünden erişilemiyorsa ikinci hedefe yönel.
+ const backup=ranked.find(b=>b!==primary&&b.t!=='K');if(backup)tgs.push(backup);
+ if(pe.base){const low=live.filter(b=>b.t!=='K'&&b.r>=cP.n-3).sort((a,b)=>Math.abs(a.c-4)-Math.abs(b.c-4));if(low.length&&!tgs.includes(low[0]))tgs.unshift(low[0])}
  const ax=W*WK;let best=null;
  for(const tg of tgs){const q=solveShot(tg,ax);if(q&&(!best||q.miss<best.miss))best=q;if(q&&q.miss<=95)break}
  if(!best||best.miss>95){turnPhase='player';shotInProgress=false;mode='aim';return}
