@@ -62,3 +62,10 @@ Projede yapılan önemli değişiklikler en yeniden eskiye doğru buraya yazıl�
 - **Mobil doğrulama:** Smoke testleri 390×844 portre menü ve 844×390 yatay savaş ekranını kontrol eder. Android etkinliği zaten sensorLandscape olarak ayarlı.
 - **Görsel testler:** Playwright ekran görüntüleri GitHub Actions artifact olarak 7 gün saklanır (menü, mağaza, bölüm, joystick, mobil ekranlar ve yanma efekti).
 - **Test:** 4c1625e commitinde 46/46 tarayıcı testi geçti; son ipucu/duman değişiklikleri için yeni doğrulama çalışıyor.
+
+
+## 2026-12-18 (rakip hedef seçimi ve son doğrulama)
+- **Rakip AI:** Ana kale çekirdeğine uygun yörünge bulamazsa ikinci erişilebilir yapı hedefini de dener; boşuna atış yapma olasılığı azaltıldı. Kişiliğe göre alt yapı hedefi seçimi korundu.
+- **Görsel:** Yanmakta olan blokların duman sütunları daha görünür hâle getirildi; nişan ipucu mancınıkların üstünden kaldırıldı.
+- **Test:** Rakip AI yedek hedef testi dâhil 47/47 Chromium testi geçti (commit b908d0c). Son duman yoğunluğu değişikliği için yeni doğrulama çalışıyor.
+- **APK:** AI yedek hedefini içeren debug APK derlemesi başarılı; en son duman görseli derlemesi bekleniyor.
