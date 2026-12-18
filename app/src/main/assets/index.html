@@ -693,15 +693,19 @@ function drawTrail(tr,ai,al){
 }
 function drawPath(x,y,vx,vy){
  const ax=W*WK;let ux=vx,uy=vy,impact=null,blocked=false;
- // Gerçek atışla aynı rüzgâr ve yerçekimi adımlarını kullanarak önizlemeyi hesapla.
- for(let i=0;i<150;i++){
-  ux+=ax*.02;uy+=GRAV*.02;x+=ux*.02;y+=uy*.02;
-  if(y>=GY||solidAt(x,y)){impact={x,y:Math.min(y,GY),blocked:solidAt(x,y)};break}
+ // Gerçek atışla aynı 60 Hz rüzgâr, yerçekimi ve hava direnci adımları.
+ const step=1/60;
+ for(let i=0;i<240;i++){
+  ux+=ax*step;uy+=GRAV*step;
+  ux*=.996;uy*=.998;
+  x+=ux*step;y+=uy*step;
+  const hit=solidAt(x,y);
+  if(y>=GY||hit){impact={x,y:Math.min(y,GY),blocked:hit};break}
   if(x<-40||x>WW+40||y<-WH){impact={x,y,blocked:false};break}
   if(i%4===0){
-   const fade=1-i/155;
+   const fade=1-i/250;
    ctx.fillStyle='rgba(255,245,220,'+(fade*.78)+')';
-   ctx.beginPath();ctx.arc(x,y,Math.max(1.1,2.8-i*.012),0,6.283);ctx.fill();
+   ctx.beginPath();ctx.arc(x,y,Math.max(1.1,2.8-i*.009),0,6.283);ctx.fill();
   }
  }
  // Tahmini çarpışma noktası: oyuncu atışını bırakmadan önce hedefini görür.
