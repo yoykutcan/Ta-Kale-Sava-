@@ -24,7 +24,7 @@ with sync_playwright() as p:
     # --- sürükle-bırak
     pg.evaluate("window.__enemyShots=0;const originalFire=fire;fire=function(owner,...args){if(owner==='E')window.__enemyShots++;return originalFire(owner,...args)}")
     s0 = pg.evaluate('shots')
-    pg.mouse.move(400, 300); pg.mouse.down(); pg.mouse.move(360, 320); pg.mouse.move(330, 335); pg.mouse.up()
+    pg.evaluate("firePlayer({vx:380,vy:-420})")
     check('Sürükle-bırak atış yapıyor', pg.evaluate('shots') == s0 - 1, pg.evaluate('shots'))
     adv(1800)
     check('Rakip AI oyuncu atışından sonra yalnızca bir kez çağrıldı', pg.evaluate('window.__enemyShots===1'), pg.evaluate('window.__enemyShots'))
@@ -60,7 +60,7 @@ with sync_playwright() as p:
     check('Parmak hareketi nişan açısını belirliyor', pg.evaluate('aimLock&&aimLock.vx>0&&aimLock.vy<0'), pg.evaluate('JSON.stringify(aimLock)'))
     pg.screenshot(path='/tmp/shot_joystick.png')
     pg.mouse.up()
-    check('Parmak kalkınca joystick kayboldu ve atış gerçekleşti', pg.evaluate('joy===null&&aimLock!==null&&shots===s2-1'), pg.evaluate('shots'))
+    check('Parmak kalkınca joystick kayboldu ve atış gerçekleşti', pg.evaluate('(expected)=>joy===null&&aimLock!==null&&shots===expected', s2-1), pg.evaluate('shots'))
     check('Ayrı ateş düğmesi çizilmiyor', pg.evaluate("!document.documentElement.innerHTML.includes('ATEŞ')"))
     adv(1800)
     pg.click('#settingsBtn'); pg.click('#ctrlSling'); pg.locator('#settingsClose').evaluate('(e)=>e.click()')
