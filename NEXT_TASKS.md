@@ -32,10 +32,10 @@ Bu dosya, sıradaki işleri ve AI değiştirirken nereden devam edileceğini gö
 ## 2026-12-18 geliştirme aşaması
 - [x] Oyuncu/rakip atış kilidi ve tek rakip atış fazı eklendi.
 - [x] Joystick için yumuşak takip ve bırakınca ateş davranışı eklendi; ayrı ateş düğmesi kaldırıldı.
-- [ ] Playwright smoke testlerini çalıştır ve sonuçları kaydet.
+- [x] Playwright smoke testlerini çalıştıracak GitHub Actions iş akışı eklendi; ilk çalıştırmanın sonucu bekleniyor.
 - [ ] Android debug APK derlemesini kontrol et.
 - [ ] Gerçek Android cihazda joystick ve tur sırasını doğrula.
 - [x] Ana menü/ayar paneli görsel cilası, büyük yazı, yüksek kontrast ve bağımsız müzik/efekt ses ayarları.
-- [ ] Savaş sahnesi için daha kapsamlı kale silüetleri, mermi modelleri, patlama animasyonları ve harita dekorları.
+- [x] Kale kulelerine mimari detaylar ve mermilere mühimmat bazlı görsel tasarım eklendi.\n- [ ] Patlama animasyonlarını, yıkım parçacıklarını ve harita dekorlarını daha da zenginleştir.
 - [x] Mevcut Canvas, Phaser ve PixiJS için ilk teknik değerlendirme yazıldı: docs/ENGINE_ASSESSMENT.md. Şimdilik motor değiştirilmedi; gerçek Android ölçümleri sonrası prototip kararı verilecek.
 - [ ] Phaser/PixiJS gibi motor alternatiflerini ölçülebilir prototiple değerlendir; bu aşamada motor değiştirilmedi.
