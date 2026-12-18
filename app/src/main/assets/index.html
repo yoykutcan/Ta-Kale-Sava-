@@ -314,7 +314,7 @@ function btnX(i){return 18+(i%4)*232}
 function btnY(i){return WH-84+Math.floor(i/4)*40}
 function hasSpecialAmmo(){return left.slice(1).some(n=>n>0)}
  function hasAnyAmmo(){return shots>0||hasSpecialAmmo()}
- function firePlayer(v){if(!v||mode!=='aim'||turnPhase!=='player'||shotInProgress)return;if(!Number.isInteger(sel)||!AM[sel])sel=0;if(sel===0&&shots<=0){const next=left.findIndex((n,i)=>i>0&&n>0);if(next<0)return;sel=next}if(sel>0&&left[sel]<=0)return;if(sel===0&&shots<=0)return;shotInProgress=true;if(shots>0)shots--;if(left[sel]<900)left[sel]--;fire('P',v.vx,v.vy,sel);if(left[sel]<=0)sel=0}
+ function firePlayer(v){if(!v||mode!=='aim'||turnPhase!=='player'||shotInProgress)return;if(!Number.isInteger(sel)||!AM[sel])sel=0;if(sel===0&&shots<=0){const next=left.findIndex((n,i)=>i>0&&n>0);if(next<0)return;sel=next}if(sel>0&&left[sel]<=0)return;if(sel===0&&shots<=0)return;shotInProgress=true;if(sel===0&&shots>0)shots--;if(left[sel]<900)left[sel]--;fire('P',v.vx,v.vy,sel);if(left[sel]<=0)sel=0}
 function cancelZone(p){return p.x>220&&p.x<380&&p.y>350&&p.y<WH}
 function chooseAmmoAt(p){for(let i=0;i<AM.length;i++){const x=btnX(i),y=btnY(i);if(p.x>=x&&p.x<=x+222&&p.y>=y&&p.y<=y+36){if(left[i]>0){sel=i;if(i===7)toast('Sıçrayan mühimmat zemine çarpınca iki kez seker.');if(i===6)toast('Buz mühimmatı isabet ettiği yapıların üzerinde buz tabakası oluşturur.');if(AC)tone(520,.09,'sine',.05,AC.currentTime)}else{toastTxt='Bu mühimmat henüz kullanılamıyor';toastT=1.2}return true}}return false}
 function joyVec(j){const dx=j.sx-j.cx,dy=j.sy-j.cy,dist=Math.hypot(dx,dy);if(dist<7)return null;const dead=7,raw=Math.max(0,Math.min(1,(dist-dead)/(JR-dead))),k=raw*raw*(3-2*raw),sp=k*220*3.1;return{vx:dx/dist*sp,vy:dy/dist*sp}}
