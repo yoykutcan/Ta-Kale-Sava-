@@ -51,3 +51,12 @@ GitHub Actions iş akışı `.github/workflows` altındadır.
 Bu dosya başlangıç ortak bağlamı olarak oluşturuldu. Her önemli mimari veya proje kararı değiştiğinde güncellenmelidir.
 
 - 2026-12-17: Kampanya kaydı, 12 bölüm, 8 mühimmat (Buz ve Sıçrayan yeni), Hayatta Kalma/Günlük/Hızlı Savaş modları, mağaza, başarımlar, 5 düşman kişiliği, dinamik rüzgâr, orta sütun engeli, isteğe bağlı joystick (Ayarlar > Kontrol, varsayılan sürükle-bırak), düşük performans modu ve Android yaşam döngüsü yönetimi eklendi. Kayıt anahtarı: `tks_save_v2`. Ayrıntı: `CHANGELOG.md`. Not: `release.yml` `main` push'unda imzalı yayın üretir; debug APK `build.yml` ile üretilir.
+
+
+## 2026-12-18 kontrol ve tur sistemi güncellemesi
+- Aktif geliştirme dalı: \`feature/controls-turn-system-polish\`, PR #7'nin \`feature/progression-modes-ammo-perf\` dalından oluşturuldu.
+- Oyun giriş kontrolünde joystick artık ateş butonu kullanmaz; parmak joystick alanında sürüklenirken nişan yumuşak takip edilir ve parmak bırakıldığında atış yapılır.
+- Tur yönetimi \`turnPhase\` ve \`shotInProgress\` kilitleriyle korunur. Her oyuncu atışından sonra en fazla bir rakip atışına izin verilir; AI kişiliğinin \`ex\` alanı artık aynı oyuncu turunda ekstra atış oluşturmaz.
+- Çoklu mermili mühimmatın (ör. Üçlü) tüm mermileri tek atış eylemi içinde çözülür.
+- JavaScript kaynak sözdizimi kontrolü yapıldı. Playwright ve gerçek Android cihaz testleri henüz çalıştırılmadı.
+- Sonraki işler: smoke test çalıştırma, debug APK build, cihaz testi, görsel/erişilebilirlik/ses aşamaları. Oyun motoru henüz değiştirilmedi.
