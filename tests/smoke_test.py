@@ -5,6 +5,8 @@ Android cihazda yapılan gerçek testin yerine GEÇMEZ; yalnızca JavaScript hat
 import sys, os, json
 from playwright.sync_api import sync_playwright
 HTML = 'file://' + os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'app/src/main/assets/index.html'))
+ARTIFACTS = os.path.join(os.path.dirname(__file__), 'artifacts')
+os.makedirs(ARTIFACTS, exist_ok=True)
 errors, results = [], []
 def check(name, cond, extra=''):
     results.append((name, bool(cond), extra)); print(('OK   ' if cond else 'HATA ') + name + (' -> ' + str(extra) if extra != '' else ''))
@@ -68,7 +70,7 @@ with sync_playwright() as p:
     pg.mouse.move(120, 280); pg.mouse.down(); pg.wait_for_timeout(50); pg.mouse.move(170, 230); pg.mouse.move(220, 180)
     check('Joystick parmak koyulan noktada belirdi', pg.evaluate('joy&&Math.abs(joy.sx-120)<2&&Math.abs(joy.sy-280)<2'))
     check('Joystick yönü sapan gibi ters çalışıyor', pg.evaluate('(()=>{const v=joyVec(joy);return !!v&&v.vx<0&&v.vy>0})()'), pg.evaluate('JSON.stringify(joyVec(joy))'))
-    pg.screenshot(path='/tmp/shot_joystick.png')
+    pg.screenshot(path=os.path.join(ARTIFACTS, 'shot_joystick.png'))
     pg.mouse.up()
     check('Parmak kalkınca joystick kayboldu ve ters yönde atış gerçekleşti', pg.evaluate('(expected)=>joy===null&&aimLock!==null&&aimLock.vx<0&&aimLock.vy>0&&shots===expected', s2-1), pg.evaluate('shots'))
     check('Ayrı ateş düğmesi çizilmiyor', pg.evaluate("!document.documentElement.innerHTML.includes('ATEŞ')"))
@@ -97,10 +99,10 @@ with sync_playwright() as p:
     pg.evaluate("mainMenu()"); pg.evaluate("SV.coins=1000")
     pg.click('#bShop'); check('Mağaza açılıyor', pg.evaluate("panel.classList.contains('open')"))
     pg.click('[data-act=buy][data-k=bag]'); check('Mağazadan satın alma', pg.evaluate('SV.upg.bag===1&&SV.coins===850'), pg.evaluate('SV.coins'))
-    pg.screenshot(path='/tmp/shot_shop.png'); pg.click('[data-act=close]')
+    pg.screenshot(path=os.path.join(ARTIFACTS, 'shot_shop.png')); pg.click('[data-act=close]')
     pg.click('#bAch'); check('Başarımlar açılıyor', 'Başarımlar' in pg.inner_text('#pbox')); pg.click('[data-act=close]')
     pg.click('#bSel'); check('Bölüm seçimi açılıyor', pg.locator('#pbox .grid button').count() == pg.evaluate('LV.length')); pg.click('[data-act=close]')
-    pg.screenshot(path='/tmp/shot_menu.png')
+    pg.screenshot(path=os.path.join(ARTIFACTS, 'shot_menu.png'))
     # --- performans modu
     pg.evaluate("saveSetting('tks_perf',false);lowPerf=false;resize()")
     pg.click('#settingsBtn'); pg.click('#perfToggle'); pg.locator('#settingsClose').evaluate('(e)=>e.click()')
@@ -109,7 +111,7 @@ with sync_playwright() as p:
     pg.evaluate("musicVolumeRange.value='35';musicVolumeRange.dispatchEvent(new Event('input'));sfxVolumeRange.value='55';sfxVolumeRange.dispatchEvent(new Event('input'));largeTextToggle.click();contrastToggle.click()")
     check('Müzik ve efekt seviyeleri ayrı kaydediliyor', pg.evaluate("musicVolume===.35&&sfxVolume===.55&&localStorage.getItem('tks_music_volume')==='0.35'&&localStorage.getItem('tks_sfx_volume')==='0.55'"))
     check('Büyük yazı ve yüksek kontrast ayarları kaydediliyor', pg.evaluate("largeText&&highContrast&&document.body.classList.contains('largeText')&&document.body.classList.contains('highContrast')"))
-    hs("startAt(2)"); adv(60); pg.screenshot(path='/tmp/shot_level.png')
+    hs("startAt(2)"); adv(60); pg.screenshot(path=os.path.join(ARTIFACTS, 'shot_level.png'))
     # --- arka plan önbelleği ve sahne çizimi
     check('Arka plan önbelleği oluştu', pg.evaluate('!!bgA&&!!bgB'))
     check('Nişan çizgisi tahmini çarpışma işaretini çiziyor', pg.evaluate("(()=>{let n=0;const old=ctx.stroke;ctx.stroke=function(){n++;return old.call(this)};drawPath(100,GY-180,360,-260);ctx.stroke=old;return n>=2})()"))
