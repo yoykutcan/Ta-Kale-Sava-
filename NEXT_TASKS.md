@@ -37,5 +37,5 @@ Bu dosya, sıradaki işleri ve AI değiştirirken nereden devam edileceğini gö
 - [ ] Gerçek Android cihazda joystick ve tur sırasını doğrula.
 - [x] Ana menü/ayar paneli görsel cilası, büyük yazı, yüksek kontrast ve bağımsız müzik/efekt ses ayarları.
 - [ ] Savaş sahnesi için daha kapsamlı kale silüetleri, mermi modelleri, patlama animasyonları ve harita dekorları.
-- [ ] Phaser/PixiJS prototipini mevcut Canvas sürümüyle performans ve bakım maliyeti açısından karşılaştır. Motor değişikliği kararı henüz verilmedi.
+- [x] Mevcut Canvas, Phaser ve PixiJS için ilk teknik değerlendirme yazıldı: docs/ENGINE_ASSESSMENT.md. Şimdilik motor değiştirilmedi; gerçek Android ölçümleri sonrası prototip kararı verilecek.
 - [ ] Phaser/PixiJS gibi motor alternatiflerini ölçülebilir prototiple değerlendir; bu aşamada motor değiştirilmedi.
