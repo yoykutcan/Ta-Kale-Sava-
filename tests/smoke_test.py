@@ -109,6 +109,7 @@ with sync_playwright() as p:
     hs("startAt(2)"); adv(60); pg.screenshot(path='/tmp/shot_level.png')
     # --- arka plan önbelleği ve sahne çizimi
     check('Arka plan önbelleği oluştu', pg.evaluate('!!bgA&&!!bgB'))
+    check('Nişan çizgisi tahmini çarpışma işaretini çiziyor', pg.evaluate("(()=>{let n=0;const old=ctx.stroke;ctx.stroke=function(){n++;return old.call(this)};drawPath(100,GY-180,360,-260);ctx.stroke=old;return n>=2})()"))
     check('Sayfa/konsol hatası yok', not errors, errors[:5])
     b.close()
 bad = [r for r in results if not r[1]]
