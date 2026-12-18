@@ -38,3 +38,11 @@ Projede yapılan önemli değişiklikler en yeniden eskiye doğru buraya yazıl�
 - **Otomatik test altyapısı:** Playwright Chromium smoke testlerini GitHub Actions üzerinde çalıştıran ayrı `.github/workflows/smoke-test.yml` eklendi. İlk çalıştırma devam ediyor; sonucu bekleniyor.
 - **APK:** Yeni kaynakla Android debug APK derlemesi başlatıldı; sonucu bekleniyor. Gerçek Android cihaz testi hâlâ gerekli.
 - **Güvenlik:** Değişiklikler yalnızca oyun HTML'i, test iş akışı ve dokümantasyon kapsamındadır. İmzalama sırları ve yayın iş akışları değiştirilmedi.
+
+
+## 2026-12-18 (patlama ve savaş alanı görsel paketi)
+- **Patlamalar:** Mühimmat gücüne göre büyüyen, solan şok dalgaları eklendi.
+- **Yıkım:** Patlama anında taş/moloz parçaları farklı hız ve açılarla savruluyor; mevcut kale bloklarının üçgen parçalanma sistemi korundu.
+- **Harita:** Uzak harabe gözetleme kuleleri, taş kümeleri ve silik eski yol izi eklendi.
+- **Performans:** Parçacık sayısı düşük performans modunda azaltılıyor; şok dalgaları tek hafif çizim katmanı olarak işleniyor.
+- **Test:** Yeni kaynak için otomatik Chromium smoke testleri ve Android debug derlemesi GitHub Actions'ta takip ediliyor. Sonuçlar henüz doğrulanmadı.
