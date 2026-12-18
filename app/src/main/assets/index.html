@@ -692,9 +692,28 @@ function drawTrail(tr,ai,al){
  ctx.restore();
 }
 function drawPath(x,y,vx,vy){
- const a=W*WK;let ux=vx,uy=vy;
- for(let i=0;i<110;i++){ux+=a*.025;uy+=GRAV*.025;x+=ux*.025;y+=uy*.025;if(y>=GY||x<-40||x>WW+40)break;
-  if(i%4===0){ctx.fillStyle='rgba(255,255,255,'+(1-i/120)*.85+')';ctx.beginPath();ctx.arc(x,y,3-i*.02,0,6.283);ctx.fill()}}
+ const ax=W*WK;let ux=vx,uy=vy,impact=null,blocked=false;
+ // Gerçek atışla aynı rüzgâr ve yerçekimi adımlarını kullanarak önizlemeyi hesapla.
+ for(let i=0;i<150;i++){
+  ux+=ax*.02;uy+=GRAV*.02;x+=ux*.02;y+=uy*.02;
+  if(y>=GY||solidAt(x,y)){impact={x,y:Math.min(y,GY),blocked:solidAt(x,y)};break}
+  if(x<-40||x>WW+40||y<-WH){impact={x,y,blocked:false};break}
+  if(i%4===0){
+   const fade=1-i/155;
+   ctx.fillStyle='rgba(255,245,220,'+(fade*.78)+')';
+   ctx.beginPath();ctx.arc(x,y,Math.max(1.1,2.8-i*.012),0,6.283);ctx.fill();
+  }
+ }
+ // Tahmini çarpışma noktası: oyuncu atışını bırakmadan önce hedefini görür.
+ if(impact){
+  ctx.save();ctx.globalAlpha=.82;ctx.strokeStyle=impact.blocked?'#ffd36b':'#e8e0ca';ctx.lineWidth=1.7;
+  ctx.beginPath();ctx.arc(impact.x,impact.y,7,0,6.283);ctx.stroke();
+  ctx.globalAlpha=.48;ctx.beginPath();ctx.arc(impact.x,impact.y,12,0,6.283);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(impact.x-16,impact.y);ctx.lineTo(impact.x-9,impact.y);
+  ctx.moveTo(impact.x+9,impact.y);ctx.lineTo(impact.x+16,impact.y);
+  ctx.moveTo(impact.x,impact.y-16);ctx.lineTo(impact.x,impact.y-9);
+  ctx.moveTo(impact.x,impact.y+9);ctx.lineTo(impact.x,impact.y+16);ctx.stroke();ctx.restore();
+ }
 }
 function integrity(c){let s=0;for(const b of c.list)if(b.st==='solid')s++;return s/c.list.length}
 
