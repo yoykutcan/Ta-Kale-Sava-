@@ -1,52 +1,94 @@
-# Sonraki İşler ve Devir Notu
+# Taş Kale Savaşı — Ana Geliştirme Yol Haritası
 
-Bu dosya, sıradaki işleri ve AI değiştirirken nereden devam edileceğini gösterir. İş tamamlandığında kutucuğu işaretle ve gerekirse yeni iş ekle.
+Bu dosya, kullanıcının onayladığı kapsamlı geliştirme listesidir. Hiçbir madde yalnızca planlandığı için tamamlandı sayılmaz. Bir özellik ancak kodlandı, regresyon testleri geçti ve mümkün olduğunda Android cihazda doğrulandıysa tamamlandı olarak işaretlenir.
 
-## Öncelikli işler
-- [ ] `feature/controls-turn-system-polish` dalını gerçek Android cihazda dene: joystick bırakınca ateş, akıcılık, tek rakip atışı, ses ve küçük ekran.
-- [ ] PR #7 ve `feature/controls-turn-system-polish` değişikliklerini ayrı ayrı incele; debug derlemesi ve cihaz testi tamamlanmadan birleştirme.
-- [ ] `release.yml` her `main` push'unda yayın yapıyor; yalnızca etiketle (tag) yayın yapılmasına karar ver (kullanıcı onayı gerekir).
-- [ ] Eski özellik dallarını (joystick/müzik denemeleri) gözden geçir; gereksizleri kapat.
-- [ ] Yapılmayanlar: patlayıcı fıçı, kuş sürüsü, su hendeği/tepe haritaları, yeni kale şekilleri, ağır mühimmat sarsıntısı, çekiş gücü sapması, kod dosyalarına bölme.
-- [ ] Müziği gerçek cihazda dinleyip beğenilip beğenilmediğine karar ver; gerekirse kayıtlı (ses dosyası) müziğe geç.
+## Değişmez çalışma kuralları
+- Oyun yalnızca Android/mobil içindir; masaüstü arayüzü hedeflenmez.
+- Mevcut çalışan özellikler korunur; her büyük değişiklik küçük ve geri alınabilir adımlara bölünür.
+- Ana `main` dalı ve mevcut imzalı sürüm, kullanıcının açık onayı olmadan değiştirilmez veya üzerine yazılmaz.
+- GitHub Secrets, keystore ve imzalama/yayın akışları gereksiz yere değiştirilmez.
+- Gerçek Android cihaz testi yapılmayan özellikler cihazda test edilmiş gibi sunulmaz.
+- Kayıt verisi geriye uyumlu taşınır; oyuncunun ilerlemesi ve altını kaybettirilmez.
+- Performans düşük/orta seviye Android telefonlar gözetilerek ölçülür; ağır efektler gerektiğinde azaltılabilir.
+- Yeni sistemler için otomatik regresyon testleri eklenir.
 
-## Mevcut durum
-- Kampanya 12 bölüm, 8 mühimmat, 4 oyun modu (Kampanya, Hayatta Kalma, Günlük, Hızlı Savaş).
-- Otomatik test: `python tests/smoke_test.py` (Playwright gerekir); AI yedek hedefi ve nişan çarpışma işareti dâhil son başarılı koşu 49/49.
-- Release imzalama ve yayın akışına dokunulmadı.
+## Aşama 0 — Güvenli temel ve mevcut sistem denetimi
+- [ ] Aktif PR/dal, son commitler, testler ve mevcut oyun sistemlerinin envanterini çıkar.
+- [ ] Kampanya, altın, market, başarımlar, mühimmat ve ayar kayıtlarının veri şemasını belgele.
+- [ ] Kayıt sistemi için sürümleme, yedekleme ve eski kayıtlarla uyumluluk testi ekle.
+- [ ] Mevcut 49 smoke testini ve Android derlemesini yeniden çalıştır; sonuçları kaydet.
+- [ ] Market, bölüm seçimi ve oyun menülerinin mobil ekranlarda kullanılabilirlik denetimini yap.
 
-## AI devir protokolü
-İşi devralan AI şu sırayı izlemelidir:
-1. `PROJECT_CONTEXT.md` dosyasını oku.
-2. `CHANGELOG.md` dosyasındaki son kayıtları oku.
-3. `NEXT_TASKS.md` dosyasındaki açık işleri oku.
-4. İlgili kaynak dosyaları GitHub'dan güncel halleriyle incele.
-5. Kullanıcının son isteğini ve mevcut kısıtları doğrula; belirsizse tek ve net bir soru sor.
-6. Bir seferde yalnızca bir AI kod üzerinde çalışsın.
+## Aşama 1 — Savaş alanı ve yıkım
+- [ ] Yeni harita çeşitleri: tepeler, su hendeği, farklı arazi profilleri ve farklı kale siluetleri.
+- [ ] Patlayıcı fıçılar ve kontrollü zincirleme patlama.
+- [ ] Kuş sürüleri ve çevresel atmosfer animasyonları (performans seçeneğiyle).
+- [ ] Kademeli bina hasarı: çatlak, taş kopması, eğilme ve yıkılma aşamaları.
+- [ ] Yıkılan yapı parçalarının çarpışma/hasar davranışını dengeli ve performanslı yap.
+- [ ] Ateş, buz, duman ve patlama etkilerinin çevrede tutarlı süre ve alanla çalışması.
 
-## Son devir notu
-- Geliştirme paketi `feature/progression-modes-ammo-perf` dalında hazırlandı; cihaz testi bekliyor.
-- Bir sonraki AI, önce bu üç dosyayı okuyup kullanıcının talebini beklemeli.
+## Aşama 2 — Kuşatma makineleri ve mühimmat
+- [ ] Farklı kuşatma makineleri: temel mancınık, ağır mancınık ve havan; her birinin farklı menzil/güç/şarj dengesi.
+- [ ] Makine seçimi ve yükseltmelerinin anlaşılır mobil arayüzü.
+- [ ] Zehirli mühimmat: süreli alan hasarı.
+- [ ] Delici mühimmat: uygun hedeflerde birden fazla yapıyı delip geçme.
+- [ ] Mayın mühimmatı: yere yerleşme, tetiklenme ve adil patlama süresi.
+- [ ] Duman mühimmatı: düşman görüş/nişan kabiliyetini geçici azaltma.
+- [ ] Şifa/onarım mühimmatı: kendi kalemizde sınırlı onarım.
+- [ ] Mevcut mühimmatların hasar, stok ve açılma seviyelerini dengele.
+- [ ] Ağır mühimmatın hız çarpanını 0.82'den yaklaşık 0.90'a çıkarma önerisini kontrollü test et; menzil/hasar dengesini doğrula.
+- [ ] Sekme, buz, ateş ve çoklu mermi mühimmatlarının açıklamalarını oyun içinde netleştir.
 
+## Aşama 3 — Düşman yapay zekâsı
+- [ ] AI, oyuncunun zayıf savunma noktalarını ve erişilebilir hedefleri değerlendirsin.
+- [ ] Mühimmat gücü ve stok durumuna göre mühimmat seçsin; pahalı mühimmatı gereksiz harcamasın.
+- [ ] Saldırgan, savunmacı, nişancı, topçu ve taktikçi gibi belirgin rakip karakterleri.
+- [ ] Rüzgâr, arazi, engeller ve gerçek atış fiziğini dikkate alan hedefleme.
+- [ ] Her oyuncu atışından sonra en fazla bir rakip atışı; çoklu mermi tek atış eylemi olarak kalsın.
+- [ ] Zorluk artışı kademeli ve adil olsun; yapay avantajla değil daha iyi kararlarla zorlaşsın.
 
-## 2026-12-18 geliştirme aşaması
-- [x] Oyuncu/rakip atış kilidi ve tek rakip atış fazı eklendi.
-- [x] Joystick için yumuşak takip ve bırakınca ateş davranışı eklendi; ayrı ateş düğmesi kaldırıldı.
-- [x] Playwright smoke testlerini çalıştıracak GitHub Actions iş akışı eklendi; ilk çalıştırmanın sonucu bekleniyor.
-- [x] Android debug APK derlemesi başarılı; test paketi üretildi. İmzalı mevcut sürümün üzerine kurulamaz.
-- [ ] Gerçek Android cihazda joystick ve tur sırasını doğrula.
-- [x] Ana menü/ayar paneli görsel cilası, büyük yazı, yüksek kontrast ve bağımsız müzik/efekt ses ayarları.
-- [x] Kale kulelerine mimari detaylar ve mermilere mühimmat bazlı görsel tasarım eklendi.
-- [x] Özel mühimmat normal atış hakkından bağımsızlaştırıldı; mühimmat bitiş koşulu düzeltildi.
-- [x] Nişan yörüngesine tahmini çarpışma işareti eklendi; rüzgâr, yerçekimi ve hava direnci gerçek atışla eşleştirildi.
-- [x] Rakip AI ana hedefe ulaşamazsa ikinci erişilebilir kale yapısını da deniyor.
-- [x] Özel mühimmat tükenme senaryosu ve tahmini çarpışma göstergesi için regresyon testleri eklendi.\n- [x] Mühimmat gücüne göre şok dalgaları, savrulan moloz parçacıkları ve arka plan harabe/taş/yol dekorları eklendi.
-- [x] Mevcut Canvas, Phaser ve PixiJS için ilk teknik değerlendirme yazıldı: docs/ENGINE_ASSESSMENT.md. Şimdilik motor değiştirilmedi; gerçek Android ölçümleri sonrası prototip kararı verilecek.
-- [ ] Phaser/PixiJS gibi motor alternatiflerini ölçülebilir prototiple değerlendir; bu aşamada motor değiştirilmedi.
+## Aşama 4 — Kendi kalemiz ve savunma
+- [ ] Oyuncu kendi kalesini bölüm aralarında geliştirebilsin.
+- [ ] Duvar dayanıklılığı, kule, zırh ve güçlendirilmiş temel yükseltmeleri.
+- [ ] Savunma silahları: okçu kulesi, savunma topu veya benzeri sınırlı otomatik savunmalar.
+- [ ] Savaş sonrası altın/onarım maliyetiyle hasarlı kaleyi onarma.
+- [ ] Savunma yükseltmelerinin düşman zorluğu ve bölüm dengesiyle uyumlu olması.
+- [ ] Savunma yerleşimi ve yükseltme ekranları küçük dokunmatik ekranlarda rahat kullanılmalı.
 
+## Aşama 5 — Ekonomi, market ve ilerleme
+- [ ] Marketin görsel tasarımını baştan ele al: net kategoriler, kaliteli kartlar, fiyat/özellik/önizleme ve satın alma geri bildirimi.
+- [ ] Mancınık, mühimmat, duvar, kule ve savunma yükseltmeleri için anlaşılır yükseltme ağacı.
+- [ ] Altın kazanma/harcama dengesini belirle; ödeme/gerçek para sistemi ekleme.
+- [ ] Satın alma onayı, yetersiz altın uyarısı, seviye kilitleri ve yükseltme karşılaştırması.
+- [ ] Bölüm ödülleri, yıldızlar, başarımlar, günlük görevler ve özel meydan okumalar.
+- [ ] Kampanya bölüm sayısını ve bölüm sonu komutanlarını artır.
+- [ ] Kayıt/ilerleme eski sürümden yeni sürüme güvenle taşınmalı.
 
-## 2026-12-18 kısa süreli geliştirme oturumu
-- Son kaynak: feature/progression-modes-ammo-perf.
-- Nişan fiziği, özel mühimmat ve AI yedek hedef düzeltmeleri tamamlandı; 49/49 test geçti; son nişan göstergesi değişikliği dâhil güncel debug APK derlemesi tamamlanıyor.
-- Debug APK test amaçlı üretildi. Ana sürümle imza uyumu yok; mevcut kurulum kaldırılmamalı.
-- PR #7 açık; main dalına birleştirme yapılmadı. Gerçek Android cihaz testi ve kullanıcının merge onayı bekleniyor.
+## Aşama 6 — Görsel, ses ve mobil deneyim
+- [ ] Ana menü, market, kale geliştirme ve bölüm seçme ekranlarını aynı kaliteli sanat yönünde birleştir.
+- [ ] Savaşta daha belirgin kale animasyonları, yıkım, parçacık ve mühimmat efektleri.
+- [ ] Epik/karanlık kuşatma müziği ve farklı savaş durumlarına uygun ses katmanları.
+- [ ] Ses/müzik seviyesi, titreşim ve düşük performans modu ayarları.
+- [ ] Küçük yatay ekranlarda taşma, üst üste binme ve dokunma hedefi sorunlarını gider.
+- [ ] Düşük donanımlı cihazlarda kare hızı, bellek ve pil tüketimini ölç; efekt kalitesini dinamik ayarla.
+
+## Aşama 7 — Son kalite kapısı ve yayın
+- [ ] Tüm mevcut ve yeni smoke/regresyon testleri geçsin.
+- [ ] Kayıt kaybı, mühimmatın erken bitmesi, tur sırası, AI çoklu atış ve market satın alma senaryolarını test et.
+- [ ] Android debug derlemesi başarılı olsun.
+- [ ] Gerçek Android cihazda yatay ekran, dokunmatik kontroller, ses, performans ve kayıt testi yap.
+- [ ] Kullanıcıya değişiklik özeti ve test sonuçlarını sun.
+- [ ] Kullanıcının açık onayı olmadan PR birleştirme veya main'e yayın yapma.
+
+## Önceki geliştirmelerden kalan doğrulamalar
+- [ ] Joystick bırakınca ateş, merkezde bırakınca iptal, ters yön ve tur sırası gerçek Android cihazda test edilsin.
+- [ ] Ana menü müziği gerçek Android WebView'da doğrulansın.
+- [ ] Ağır mühimmat menzil dengesi gerçek oyun bölümlerinde test edilsin.
+
+## Güncel durum
+- Aktif geliştirme tabanı: `feature/progression-modes-ammo-perf`, PR #7.
+- PR #7 açık; `main` dalına birleştirme yapılmadı.
+- Mevcut oyun Canvas + Vanilla JavaScript + Android WebView tabanlıdır.
+- Son kayıtlı otomatik test sonucu 49/49; bu, gerçek Android cihaz testi değildir.
+- Önceden üretilmiş debug APK, imzalı kurulu sürümün üzerine güncelleme olarak kurulamaz. Mevcut uygulamayı kaldırma önerilmez.
+- Bir sonraki işlem: Aşama 0 denetimini tamamla; ardından Aşama 1'i küçük, test edilebilir parçalar halinde uygula.
