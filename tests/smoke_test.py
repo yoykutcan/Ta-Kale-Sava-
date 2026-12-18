@@ -22,10 +22,12 @@ with sync_playwright() as p:
     check('Bölüm 1 başladı', pg.evaluate("mode==='aim'&&gm==='camp'&&lvl===0"))
     check('Yeni mühimmatlar ilk bölümde kilitli', pg.evaluate("left[6]===0&&left[7]===0"))
     # --- sürükle-bırak
+    pg.evaluate("window.__enemyFireCalls=0;const originalEnemyFire=enemyFire;enemyFire=function(){window.__enemyFireCalls++;return originalEnemyFire()}")
     s0 = pg.evaluate('shots')
     pg.mouse.move(400, 300); pg.mouse.down(); pg.mouse.move(360, 320); pg.mouse.move(330, 335); pg.mouse.up()
     check('Sürükle-bırak atış yapıyor', pg.evaluate('shots') == s0 - 1, pg.evaluate('shots'))
     adv(1800)
+    check('Rakip AI oyuncu atışından sonra yalnızca bir kez çağrıldı', pg.evaluate('window.__enemyFireCalls===1'), pg.evaluate('window.__enemyFireCalls'))
     check('Atış + düşman sırası sonrası tekrar nişan', pg.evaluate("mode==='aim'||mode==='lost'||mode==='won'"), pg.evaluate('mode'))
     # --- iptal bölgesi
     if pg.evaluate("mode==='aim'"):
@@ -50,15 +52,15 @@ with sync_playwright() as p:
     # --- joystick
     pg.click('#settingsBtn'); pg.click('#ctrlJoy'); pg.click('#settingsClose')
     check('Joystick ayarı kaydedildi', pg.evaluate("ctrl==='joystick'&&localStorage.getItem('tks_ctrl')==='joystick'"))
+    check('Tur kilidi başlangıçta oyuncuda', pg.evaluate("turnPhase==='player'&&!shotInProgress"))
     hs("startAt(1)")
     pg.mouse.move(120, 280); pg.mouse.down(); pg.wait_for_timeout(50); pg.mouse.move(150, 260); pg.mouse.move(190, 230)
     check('Joystick parmak koyulan noktada belirdi', pg.evaluate('joy&&Math.abs(joy.sx-120)<2&&Math.abs(joy.sy-280)<2'))
     check('Parmak hareketi nişan açısını belirliyor', pg.evaluate('aimLock&&aimLock.vx>0&&aimLock.vy<0'), pg.evaluate('JSON.stringify(aimLock)'))
     pg.screenshot(path='/home/claude/work/shot_joystick.png')
     pg.mouse.up()
-    check('Parmak kalkınca joystick kayboldu, nişan korundu', pg.evaluate('joy===null&&aimLock!==null'))
-    s2 = pg.evaluate('shots'); pg.mouse.click(902, 428); 
-    check('ATEŞ düğmesi korunan nişanla atış yaptı', pg.evaluate('shots') == s2 - 1)
+    check('Parmak kalkınca joystick kayboldu ve atış gerçekleşti', pg.evaluate('joy===null&&aimLock!==null&&shots===s2-1'), pg.evaluate('shots'))
+    check('Ayrı ateş düğmesi çizilmiyor', pg.evaluate("!document.body.innerText.includes('ATEŞ düğmesi')&&!document.body.innerText.includes('ATEŞ')"))
     adv(1800)
     pg.click('#settingsBtn'); pg.click('#ctrlSling'); pg.click('#settingsClose')
     check('Sürükle moduna geri dönüş', pg.evaluate("ctrl==='slingshot'"))
