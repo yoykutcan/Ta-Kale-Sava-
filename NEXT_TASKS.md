@@ -12,7 +12,7 @@ Bu dosya, sıradaki işleri ve AI değiştirirken nereden devam edileceğini gö
 
 ## Mevcut durum
 - Kampanya 12 bölüm, 8 mühimmat, 4 oyun modu (Kampanya, Hayatta Kalma, Günlük, Hızlı Savaş).
-- Otomatik test: `python tests/smoke_test.py` (Playwright gerekir); AI yedek hedefi dâhil son başarılı koşu 47/47.
+- Otomatik test: `python tests/smoke_test.py` (Playwright gerekir); AI yedek hedefi ve nişan çarpışma işareti dâhil son başarılı koşu 49/49.
 - Release imzalama ve yayın akışına dokunulmadı.
 
 ## AI devir protokolü
@@ -47,6 +47,6 @@ Bu dosya, sıradaki işleri ve AI değiştirirken nereden devam edileceğini gö
 
 ## 2026-12-18 kısa süreli geliştirme oturumu
 - Son kaynak: feature/progression-modes-ammo-perf.
-- Nişan fiziği, özel mühimmat ve AI yedek hedef düzeltmeleri tamamlandı; 47/47 test geçti; son duman görseli ve AI yedek hedefi dâhil güncel debug APK derlemesi başarılı.
+- Nişan fiziği, özel mühimmat ve AI yedek hedef düzeltmeleri tamamlandı; 49/49 test geçti; son nişan göstergesi değişikliği dâhil güncel debug APK derlemesi tamamlanıyor.
 - Debug APK test amaçlı üretildi. Ana sürümle imza uyumu yok; mevcut kurulum kaldırılmamalı.
 - PR #7 açık; main dalına birleştirme yapılmadı. Gerçek Android cihaz testi ve kullanıcının merge onayı bekleniyor.
