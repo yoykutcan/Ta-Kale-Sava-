@@ -15,7 +15,7 @@ Bu dosya, kullanıcının onayladığı kapsamlı geliştirme listesidir. Hiçbi
 ## Aşama 0 — Güvenli temel ve mevcut sistem denetimi
 - [ ] Aktif PR/dal, son commitler, testler ve mevcut oyun sistemlerinin envanterini çıkar.
 - [ ] Kampanya, altın, market, başarımlar, mühimmat ve ayar kayıtlarının veri şemasını belgele.
-- [ ] Kayıt sistemi için sürümleme, yedekleme ve eski kayıtlarla uyumluluk testi ekle.
+- [x] Kayıt sistemi için sürümleme, yedekleme ve eski kayıtlarla uyumluluk testi ekle (kod ve regresyon testleri eklendi; CI sonucu bekleniyor).
 - [ ] Mevcut 49 smoke testini ve Android derlemesini yeniden çalıştır; sonuçları kaydet.
 - [ ] Market, bölüm seçimi ve oyun menülerinin mobil ekranlarda kullanılabilirlik denetimini yap.
 
