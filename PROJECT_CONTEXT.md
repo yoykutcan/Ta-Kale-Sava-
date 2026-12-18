@@ -49,3 +49,17 @@ GitHub Actions iş akışı `.github/workflows` altındadır.
 
 ## Güncelleme kaydı
 Bu dosya başlangıç ortak bağlamı olarak oluşturuldu. Her önemli mimari veya proje kararı değiştiğinde güncellenmelidir.
+
+- 2026-12-17: Kampanya kaydı, 12 bölüm, 8 mühimmat (Buz ve Sıçrayan yeni), Hayatta Kalma/Günlük/Hızlı Savaş modları, mağaza, başarımlar, 5 düşman kişiliği, dinamik rüzgâr, orta sütun engeli, isteğe bağlı joystick (Ayarlar > Kontrol, varsayılan sürükle-bırak), düşük performans modu ve Android yaşam döngüsü yönetimi eklendi. Kayıt anahtarı: `tks_save_v2`. Ayrıntı: `CHANGELOG.md`. Not: `release.yml` `main` push'unda imzalı yayın üretir; debug APK `build.yml` ile üretilir.
+
+
+## 2026-12-18 kontrol ve tur sistemi güncellemesi
+- Aktif geliştirme dalı: \`feature/controls-turn-system-polish\`, PR #7'nin \`feature/progression-modes-ammo-perf\` dalından oluşturuldu.
+- Oyun giriş kontrolünde joystick artık ateş butonu kullanmaz; parmak joystick alanında sürüklenirken nişan yumuşak takip edilir ve parmak bırakıldığında atış yapılır.
+- Tur yönetimi \`turnPhase\` ve \`shotInProgress\` kilitleriyle korunur. Her oyuncu atışından sonra en fazla bir rakip atışına izin verilir; AI kişiliğinin \`ex\` alanı artık aynı oyuncu turunda ekstra atış oluşturmaz.
+- Çoklu mermili mühimmatın (ör. Üçlü) tüm mermileri tek atış eylemi içinde çözülür.
+- JavaScript kaynak sözdizimi kontrolü yapıldı. Playwright ve gerçek Android cihaz testleri henüz çalıştırılmadı.
+- Ana menü/ayar panellerine görsel cilalama, büyük yazı ve yüksek kontrast seçenekleri; müzik/efekt sesleri için ayrı seviye ayarları eklendi. Ayarlar localStorage'da saklanır.
+- Savaş sahnesine ufuk atmosferi, hafif vignette, taş/sıva yüzey detayları ve yan burçlarda dalgalanan sancaklar eklendi. Bunlar mevcut Canvas renderer üzerinde yapıldı; motor değişikliği yapılmadı.
+- Canvas/Phaser/PixiJS ilk teknik karşılaştırması docs/ENGINE_ASSESSMENT.md dosyasına eklendi. Gerçek Android ölçümü olmadan motor değişikliği yapılmaması kararlaştırıldı.
+- Sonraki işler: smoke test çalıştırma, debug APK build, cihaz testi, savaş sahnesi/kale/mermi efektleri için kapsamlı görsel çalışma. Oyun motoru henüz değiştirilmedi.
