@@ -624,8 +624,8 @@ function drawCastle(c){
    for(let k=0;k<3;k++){
     const phase=(time*.48+k*.34+b.r*.13+b.c*.17)%1;
     const sx=b.x+CW*(.22+k*.27)+Math.sin(time*1.7+k+b.c)*2.5;
-    const sy=b.y-3-phase*25,rad=2.2+phase*4.2;
-    ctx.save();ctx.globalAlpha=(1-phase)*.28;ctx.fillStyle='#55545a';
+    const sy=b.y-3-phase*30,rad=3+phase*5.5;
+    ctx.save();ctx.globalAlpha=(1-phase)*.42;ctx.fillStyle='#55545a';
     ctx.beginPath();ctx.ellipse(sx,sy,rad,rad*.72,-.2,0,6.283);ctx.fill();ctx.restore();
    }
   }
