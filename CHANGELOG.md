@@ -7,6 +7,7 @@ Projede yapılan önemli değişiklikler en yeniden eskiye doğru buraya yazıl�
 - Kale zırhı ve okçu kulesi alanları eksik eski yükseltme kayıtlarında güvenli biçimde 0 seviyeden başlatılır; mevcut altın, kampanya ve yıldızlar korunur.
 - Geçerli önceki kayıt her yeni yazımdan önce ayrı yedek anahtarına alınır. Ana kayıt bozuksa geçerli yedekten kurtarma denenir.
 - Otomatik testlere eski kayıt geçişi ve bozuk kayıt/yedek kurtarma senaryoları eklendi. CI doğrulaması bekleniyor.
+- Kale zırhının yanma hasarını da azaltması sağlandı; böylece yükseltme açıklaması ile gerçek hasar davranışı tutarlı.
 
 ## 2026-12-17 (dal: feature/progression-modes-ammo-perf)
 - **İlerleme:** Kampanya ilerlemesi, bölüm yıldızları, altın, mağaza yükseltmeleri ve başarımlar `localStorage` içinde (`tks_save_v2`) kaydedilir. Menüde "Devam Et", "Bölüm Seç", "Yeni Kampanya".
