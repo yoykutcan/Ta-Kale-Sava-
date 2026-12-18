@@ -36,6 +36,6 @@ Bu dosya, sıradaki işleri ve AI değiştirirken nereden devam edileceğini gö
 - [ ] Android debug APK derlemesini kontrol et.
 - [ ] Gerçek Android cihazda joystick ve tur sırasını doğrula.
 - [x] Ana menü/ayar paneli görsel cilası, büyük yazı, yüksek kontrast ve bağımsız müzik/efekt ses ayarları.
-- [ ] Savaş sahnesi, kale dokuları, mermi ve patlama efektleri için kapsamlı görsel yenileme.
-- [ ] Phaser/PixiJS prototipini mevcut Canvas sürümüyle performans ve bakım maliyeti açısından karşılaştır.
+- [ ] Savaş sahnesi için daha kapsamlı kale silüetleri, mermi modelleri, patlama animasyonları ve harita dekorları.
+- [ ] Phaser/PixiJS prototipini mevcut Canvas sürümüyle performans ve bakım maliyeti açısından karşılaştır. Motor değişikliği kararı henüz verilmedi.
 - [ ] Phaser/PixiJS gibi motor alternatiflerini ölçülebilir prototiple değerlendir; bu aşamada motor değiştirilmedi.
