@@ -12,7 +12,7 @@ Bu dosya, sıradaki işleri ve AI değiştirirken nereden devam edileceğini gö
 
 ## Mevcut durum
 - Kampanya 12 bölüm, 8 mühimmat, 4 oyun modu (Kampanya, Hayatta Kalma, Günlük, Hızlı Savaş).
-- Otomatik test: `python tests/smoke_test.py` (Playwright gerekir).
+- Otomatik test: `python tests/smoke_test.py` (Playwright gerekir); AI yedek hedefi dâhil son başarılı koşu 47/47.
 - Release imzalama ve yayın akışına dokunulmadı.
 
 ## AI devir protokolü
@@ -39,6 +39,7 @@ Bu dosya, sıradaki işleri ve AI değiştirirken nereden devam edileceğini gö
 - [x] Kale kulelerine mimari detaylar ve mermilere mühimmat bazlı görsel tasarım eklendi.
 - [x] Özel mühimmat normal atış hakkından bağımsızlaştırıldı; mühimmat bitiş koşulu düzeltildi.
 - [x] Nişan yörüngesine tahmini çarpışma işareti eklendi; rüzgâr, yerçekimi ve hava direnci gerçek atışla eşleştirildi.
+- [x] Rakip AI ana hedefe ulaşamazsa ikinci erişilebilir kale yapısını da deniyor.
 - [x] Özel mühimmat tükenme senaryosu ve tahmini çarpışma göstergesi için regresyon testleri eklendi.\n- [x] Mühimmat gücüne göre şok dalgaları, savrulan moloz parçacıkları ve arka plan harabe/taş/yol dekorları eklendi.
 - [x] Mevcut Canvas, Phaser ve PixiJS için ilk teknik değerlendirme yazıldı: docs/ENGINE_ASSESSMENT.md. Şimdilik motor değiştirilmedi; gerçek Android ölçümleri sonrası prototip kararı verilecek.
 - [ ] Phaser/PixiJS gibi motor alternatiflerini ölçülebilir prototiple değerlendir; bu aşamada motor değiştirilmedi.
@@ -46,6 +47,6 @@ Bu dosya, sıradaki işleri ve AI değiştirirken nereden devam edileceğini gö
 
 ## 2026-12-18 kısa süreli geliştirme oturumu
 - Son kaynak: feature/progression-modes-ammo-perf.
-- Nişan fiziği ve özel mühimmat düzeltmeleri tamamlandı; otomatik test sonuçları son commit için bekleniyor.
+- Nişan fiziği, özel mühimmat ve AI yedek hedef düzeltmeleri tamamlandı; 47/47 test geçti. Son duman görseli değişikliği için yeni test/build çalışıyor.
 - Debug APK test amaçlı üretildi. Ana sürümle imza uyumu yok; mevcut kurulum kaldırılmamalı.
 - PR #7 açık; main dalına birleştirme yapılmadı. Gerçek Android cihaz testi ve kullanıcının merge onayı bekleniyor.
