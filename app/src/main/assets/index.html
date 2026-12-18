@@ -265,13 +265,13 @@ function writeSave(){
   localStorage.setItem(SAVE_KEY,JSON.stringify(SV));
  }catch(e){}
 }
-loadSave();
 let gm='camp',wave=1,carry=0,PG=0,quickL=null,W=0,joy=null,aimLock=null,shotBreak=0,usedIce=false,tipT=0,tipTxt='',toastT=0,toastTxt='',KSH=0,cM=null,ALLC=[],mAct=null;
 const KS=[0,2,-2,3,-4,5,-1,1,-3,4,0,2],JR=88;
 let turnPhase='player',shotInProgress=false;
 const PERS=[{n:'Dengeli',sp:1,ex:0},{n:'Nişancı',sp:.5,ex:0},{n:'Topçu',sp:1,ex:0,bias:[3,3,1,6]},{n:'Çılgın',sp:1.5,ex:.35},{n:'Sinsi',sp:.9,ex:0,base:true}];
 const ACH=[{id:'first',n:'İlk Fetih',d:'Bir bölümü kazan'},{id:'three',n:'Mükemmel Atış',d:'Bir bölümü 3 yıldızla bitir'},{id:'big',n:'Yıkıcı',d:'Tek atışta 8 blok yık'},{id:'half',n:'Yarı Yol',d:'Kampanyada 6. bölümü geç'},{id:'camp',n:'Büyük Fatih',d:'Kampanyayı bitir'},{id:'wave5',n:'Hayatta Kalan',d:'Hayatta Kalma modunda 5. dalgayı geç'},{id:'daily',n:'Günün Kahramanı',d:'Günlük meydan okumayı kazan'},{id:'ice',n:'Buz Kral',d:'Buz mühimmatı kullanarak bir bölüm kazan'}];
 const UPG=[{k:'bag',n:'Mühimmat Çantası',d:'Her bölümde her özel mühimmattan +1',c:150,icon:'🎒',group:'Cephanelik'},{k:'base',n:'Sağlam Temel',d:'Kale blokları her seviyede %8 daha dayanıklı',c:200,icon:'🧱',group:'Tahkimat'},{k:'armor',n:'Kale Zırhı',d:'Kendi kalene gelen patlama ve ateş hasarını seviye başına %8 azaltır.',c:240,icon:'🛡️',group:'Tahkimat'},{k:'archer',n:'Okçu Kulesi',d:'Her düşman atışından sonra rakip kaleye otomatik ok saldırısı yapar. Hasar seviyeyle artar.',c:280,icon:'🏹',group:'Savunma'}];
+loadSave();
 function mulb(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function dailyKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function dailySeed(){const k=dailyKey();let h=2166136261;for(let i=0;i<k.length;i++){h^=k.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
