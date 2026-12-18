@@ -618,7 +618,18 @@ function drawCastle(c){
  for(const b of c.list){if(b.st==='gone')continue;ctx.save();
   if(b.st==='solid'){ctx.translate(b.x,b.y);drawCell(b,{l:!sl(b.r,b.c-1),r:!sl(b.r,b.c+1),t:!sl(b.r-1,b.c)})}
   else{ctx.translate(b.x+CW/2,b.y+CH/2);ctx.rotate(b.rot);ctx.translate(-CW/2,-CH/2);drawCell(b,{l:1,r:1,t:1})}
-  ctx.restore()}
+  ctx.restore();
+  // Yanmakta olan yapılardan yükselen hafif duman; düşük cihazlarda atlanır.
+  if(b.st==='solid'&&b.burn>0&&!lowPerf){
+   for(let k=0;k<3;k++){
+    const phase=(time*.48+k*.34+b.r*.13+b.c*.17)%1;
+    const sx=b.x+CW*(.22+k*.27)+Math.sin(time*1.7+k+b.c)*2.5;
+    const sy=b.y-3-phase*25,rad=2.2+phase*4.2;
+    ctx.save();ctx.globalAlpha=(1-phase)*.28;ctx.fillStyle='#55545a';
+    ctx.beginPath();ctx.ellipse(sx,sy,rad,rad*.72,-.2,0,6.283);ctx.fill();ctx.restore();
+   }
+  }
+ }
  // Kule taçları, mazgallar ve kemerli mazgal pencereleri.
  if(c.side!=='M'){
   const stone=c.side==='P'?'#b9a58a':'#aa9279',shade=c.side==='P'?'#76624f':'#725846';
