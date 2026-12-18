@@ -14,6 +14,7 @@ canvas{display:block}
 #mbtn{margin-top:14px;padding:13px 44px;font-size:21px;border:0;border-radius:6px;background:linear-gradient(#d9a53a,#9c6a1a);color:#1c1008;font-weight:bold;box-shadow:0 4px 0 #4a300a}
 #mmus{margin-top:10px;padding:7px 18px;font-size:14px;border:1px solid #e8c25a;border-radius:6px;background:transparent;color:#e8c25a}
 #settingsBtn{position:fixed;z-index:20;right:14px;top:12px;width:46px;height:46px;border:1px solid #e8c25a;border-radius:12px;background:rgba(12,16,26,.88);color:#f5d47a;font-size:25px}
+#battleMenuBtn{position:fixed;z-index:20;left:12px;top:12px;padding:10px 14px;border:1px solid #e8c25a;border-radius:10px;background:rgba(12,16,26,.92);color:#f5d47a;font-size:14px;font-weight:700;display:none;box-shadow:0 5px 18px rgba(0,0,0,.45)}
 #settingsPanel{position:fixed;z-index:30;right:14px;top:66px;width:min(340px,calc(100vw - 28px));padding:18px;box-sizing:border-box;border:1px solid #c79b43;border-radius:14px;background:rgba(12,16,26,.97);color:#f3e9d2;box-shadow:0 12px 40px #000;display:none;text-align:left}
 #settingsPanel.open{display:block}
 #settingsPanel h2{margin:0 0 14px;color:#f0ca69;font-size:22px}
@@ -85,6 +86,7 @@ body.highContrast{filter:contrast(1.18) saturate(1.08)}
 <div id="menu"><h1 id="mt"></h1><p id="mx"></p><button id="mbtn"></button><button id="mmus">Müzik: Açık</button><p id="mcoin"></p>
  <div id="mmore"><button id="bSel">Bölüm Seç</button><button id="bNew">Yeni Kampanya</button><button id="bSurv">Hayatta Kalma</button><button id="bDaily">Günlük Meydan Okuma</button><button id="bQuick">Hızlı Savaş</button><button id="bShop">Mağaza</button><button id="bAch">Başarımlar</button></div></div>
 <div id="panel"><div id="pbox"></div></div>
+<button id="battleMenuBtn" aria-label="Oyun menüsü">☰ Menü</button>
 <button id="settingsBtn" aria-label="Ayarlar">⚙</button>
 <div id="settingsPanel">
  <h2>Oyun Ayarları</h2>
@@ -118,12 +120,12 @@ const LV=[
  {name:'Fener Gecesi',night:1,sky:['#0f1230','#4a4f8a'],m1:'#2a3060',m2:'#1e2448',hill:'#1c2a3a',grass:'#2e5a48',ground:'#26222e',wx:'fly',wind:.7,acc:.7,shots:7,hp:1.3,er:1,fl:[3,5,5,7],base:2},
  {name:'Kış Seferi',sky:['#9fd6ff','#ffffff'],m1:'#c8e4f4',m2:'#a6cde2',hill:'#dcecf6',grass:'#f4fbff',ground:'#b8cadc',wx:'snow',wind:-.9,acc:.78,shots:7,hp:1.4,er:1,fl:[3,5,5,7],base:3},
  {name:'Fırtına Burcu',night:1,sky:['#222a3a','#6a7488'],m1:'#3a4456',m2:'#2c3444',hill:'#2a3440',grass:'#3c5a50',ground:'#2a2a30',wx:'rain',wind:1.1,acc:.85,shots:6,hp:1.5,er:1,fl:[3,3,5,5,7],base:2},
- {name:'Yanardağ Geçidi',sky:['#2a1030','#d2461f'],m1:'#5a2430',m2:'#3d1a26',hill:'#2a1820',grass:'#6a2a1a',ground:'#2c1a18',wx:'ember',wind:-1.2,acc:.92,shots:6,hp:1.7,er:2,fl:[3,3,5,5,7],base:3},
- {name:'Gölge Kalesi',night:1,sky:['#120818','#7a1a30'],m1:'#3a1226',m2:'#26101c',hill:'#1c0e16',grass:'#4a1a22',ground:'#1a0c10',wx:'ember',wind:1.3,acc:.97,shots:6,hp:2,er:2,fl:[3,3,5,5,7],base:3},
- {name:'Zümrüt Ormanı',sky:['#4f9c75','#d9edb0'],m1:'#477e61',m2:'#315d46',hill:'#2d7547',grass:'#4b9b45',ground:'#3e3822',wx:'petal',wind:-1.4,acc:.975,shots:6,hp:2.1,er:2,fl:[3,3,5,5,7],base:3},
- {name:'Kızıl Çöl',sky:['#d96a36','#f5c17a'],m1:'#b65c43',m2:'#9a4935',hill:'#b8793c',grass:'#c58a42',ground:'#75502b',wx:'ember',wind:1.5,acc:.98,shots:6,hp:2.2,er:2,fl:[3,3,5,5,7,7],base:3},
- {name:'Donmuş Hisar',sky:['#7fc7e8','#f2fbff'],m1:'#b2d4e8',m2:'#7da9c2',hill:'#c9e4ef',grass:'#e8f6fa',ground:'#607f91',wx:'snow',wind:-1.6,acc:.985,shots:5,hp:2.35,er:2,fl:[3,3,5,5,7,7],base:4},
- {name:'Kara Volkan',night:1,sky:['#190d1c','#8d2e22'],m1:'#54252b',m2:'#351c25',hill:'#28151a',grass:'#692c20',ground:'#211518',wx:'ember',wind:1.8,acc:.99,shots:5,hp:2.5,er:3,fl:[3,3,5,5,7,7],base:4}
+ {name:'Yanardağ Geçidi',sky:['#2a1030','#d2461f'],m1:'#5a2430',m2:'#3d1a26',hill:'#2a1820',grass:'#6a2a1a',ground:'#2c1a18',wx:'ember',wind:-1.2,acc:.82,shots:7,hp:1.55,er:2,fl:[3,3,5,5,7],base:3},
+ {name:'Gölge Kalesi',night:1,sky:['#120818','#7a1a30'],m1:'#3a1226',m2:'#26101c',hill:'#1c0e16',grass:'#4a1a22',ground:'#1a0c10',wx:'ember',wind:1.3,acc:.85,shots:6,hp:1.7,er:2,fl:[3,3,5,5,7],base:3},
+ {name:'Zümrüt Ormanı',sky:['#4f9c75','#d9edb0'],m1:'#477e61',m2:'#315d46',hill:'#2d7547',grass:'#4b9b45',ground:'#3e3822',wx:'petal',wind:-1.4,acc:.88,shots:6,hp:1.85,er:2,fl:[3,3,5,5,7],base:3},
+ {name:'Kızıl Çöl',sky:['#d96a36','#f5c17a'],m1:'#b65c43',m2:'#9a4935',hill:'#b8793c',grass:'#c58a42',ground:'#75502b',wx:'ember',wind:1.5,acc:.90,shots:6,hp:2,er:2,fl:[3,3,5,5,7,7],base:3},
+ {name:'Donmuş Hisar',sky:['#7fc7e8','#f2fbff'],m1:'#b2d4e8',m2:'#7da9c2',hill:'#c9e4ef',grass:'#e8f6fa',ground:'#607f91',wx:'snow',wind:-1.6,acc:.92,shots:6,hp:2.15,er:2,fl:[3,3,5,5,7,7],base:4},
+ {name:'Kara Volkan',night:1,sky:['#190d1c','#8d2e22'],m1:'#54252b',m2:'#351c25',hill:'#28151a',grass:'#692c20',ground:'#211518',wx:'ember',wind:1.8,acc:.94,shots:6,hp:2.3,er:3,fl:[3,3,5,5,7,7],base:4}
 ];
 const PI0=[0,1,2,3,4,1,3,4,0,1,2,4];LV.forEach((L,i)=>{L.map=mkMap(L.fl,L.base);L.pi=PI0[i%PI0.length];L.pil=i>=3?2+(i%3):0;L.th=i});
 const cv=document.getElementById('c');let ctx=cv.getContext('2d');let CL=null,bgA=null,bgB=null,lowPerf=false,ctrl='slingshot';
@@ -133,7 +135,7 @@ function resize(){dpr=Math.min(devicePixelRatio||1,lowPerf?1.5:2);const iw=inner
 addEventListener('resize',resize);resize();
 
 let lvl=0,score=0,best=0,mode='menu',shots=0,cP,cE,pr=[],gt=[],drag=null,banner='',bannerT=0,parts=[],shockwaves=[],after=null,afterT=0,ended=false,warriors=[],time=0,
-    shake=0,flash=0,slow=0,shotOwner='P',sel=0,left=[999,2,3,1,1,2],stars=0,amb=[],streaks=[],birds=[],eq=0,bolt=0,boltX=0,boltT=4,impactBolts=[];
+    shake=0,flash=0,slow=0,shotOwner='P',sel=0,left=[999,2,3,1,1,2],stars=0,amb=[],streaks=[],birds=[],eq=0,bolt=0,boltX=0,boltT=4,impactBolts=[],gamePaused=false,archerArrow=null;
 const clouds=[{x:100,y:90,r:26,s:10},{x:420,y:60,r:20,s:7},{x:700,y:110,r:30,s:13}];
 const catP={a:-2.4,ta:-2.4,rt:0},catE={a:-2.4,ta:-2.4,rt:0},REST=-2.4,COCK=-3.9;
 try{best=+localStorage.getItem('tks_best')||0}catch(e){}
@@ -291,12 +293,12 @@ function pickLevel(){
 }
 function modeLabel(){return gm==='camp'?'Bölüm '+(lvl+1):gm==='survival'?'Dalga '+wave:gm==='daily'?'Günlük':'Hızlı Savaş'}
 function startLevel(){
- pickLevel();const L=CL;
+ pickLevel();const L=CL;gamePaused=false;document.getElementById('battleMenuBtn').style.display='block';
  cP=makeCastle('P',L.map,1+SV.upg.base*.08);cE=makeCastle('E',L.map,L.hp);
  cM=L.pil>0?makeCastle('M',mkPillar(L.pil),1,WW/2-NC*CW/2):makeCastle('M',[],1,0);
  ALLC=[cP,cE,cM];warriors=cP.ws.concat(cE.ws);
  shots=L.shots+(gm==='camp'?Math.min(SV.assist,2):0)+(gm==='survival'?carry:0);
- pr=[];gt=[];drag=null;joy=null;aimLock=null;parts=[];after=null;afterT=0;ended=false;mode='aim';sel=0;eq=0;shotBreak=0;usedIce=false;turnPhase='player';shotInProgress=false;
+ pr=[];gt=[];drag=null;joy=null;aimLock=null;parts=[];after=null;afterT=0;ended=false;archerArrow=null;mode='aim';sel=0;eq=0;shotBreak=0;usedIce=false;turnPhase='player';shotInProgress=false;
  left=[999,2+Math.min(PG,2),3+Math.min(PG,2),1+Math.min(Math.floor(PG/3),1),1+Math.min(Math.floor(PG/4),1),2+Math.min(PG,2),PG>=UNL[6]?2+Math.min(Math.floor(PG/4),1):0,PG>=UNL[7]?2:0];
  for(let i=1;i<left.length;i++)if(left[i]>0)left[i]+=SV.upg.bag;
  enemyAmmoBag=[];lastEnemyAmmo=-1;impactBolts=[];catP.ta=catE.ta=catP.a=catE.a=REST;shake=0;flash=0;slow=0;
@@ -311,13 +313,14 @@ function startAt(i){gm='camp';lvl=i;score=0;startLevel()}
 function startSurvival(){gm='survival';wave=1;carry=0;score=0;startLevel()}
 function startDaily(){gm='daily';score=0;startLevel()}
 function startQuick(){gm='quick';quickL=genLevel(Math.random,3+Math.floor(Math.random()*6),null);score=0;startLevel()}
-const INTRO='Nişan almak için mancınığı geri çekip bırak (ya da Ayarlar\'dan Joystick seç). Her mühimmatın farklı etkisi var. Düşman kalesinin altın tepesini düşür.';
+const INTRO='Nişan almak için mancınığı geri çekip bırak (ya da Ayarlar\'dan Joystick seç). Her mühimmatın farklı etkisi var. Rakip kalenin bütün yapılarını yıkarak fethet!';
 const mcoin=document.getElementById('mcoin');
 function refreshMenuExtras(){mcoin.textContent='Altın: '+SV.coins+'  ·  En iyi skor: '+best+(SV.bestWave?'  ·  En iyi dalga: '+SV.bestWave:'');
  document.getElementById('bNew').style.display=SV.camp>0?'':'none';document.getElementById('bDaily').textContent='Günlük Meydan Okuma'+(SV.daily[dailyKey()]?' ✓':'')}
-function showMenu(t,x,b,act){mt.textContent=t;mx.textContent=x;mbtn.textContent=b;mAct=act||null;menu.classList.remove('hidden');mode='menu';refreshMenuExtras();syncTouchControls()}
+function showMenu(t,x,b,act){mt.textContent=t;mx.textContent=x;mbtn.textContent=b;mAct=act||null;menu.classList.remove('hidden');mode='menu';gamePaused=false;document.getElementById('battleMenuBtn').style.display='none';refreshMenuExtras();syncTouchControls()}
 function mainMenu(t,x){showMenu(t||'Taş Kale Savaşı',x||(INTRO+' En iyi skor: '+best),SV.camp>=LV.length?'Yeniden Oyna':SV.camp>0?'Devam Et — Bölüm '+(SV.camp+1):'Başla',null)}
 function go(fn){ensureAudio();startMusic();menu.classList.add('hidden');fn()}
+document.getElementById('battleMenuBtn').onclick=openBattleMenu;
 mbtn.onclick=()=>go(mAct||startCampaign);
 document.getElementById('bNew').onclick=()=>{SV.camp=0;writeSave();go(startCampaign)};
 document.getElementById('bSurv').onclick=()=>go(startSurvival);
@@ -325,7 +328,10 @@ document.getElementById('bDaily').onclick=()=>go(startDaily);
 document.getElementById('bQuick').onclick=()=>go(startQuick);
 const panel=document.getElementById('panel'),pbox=document.getElementById('pbox');
 function openPanel(h){pbox.innerHTML=h+'<div class="row"><button data-act="close" style="width:100%">Kapat</button></div>';panel.classList.add('open')}
-function closePanel(){panel.classList.remove('open')}
+function closePanel(){panel.classList.remove('open');gamePaused=false}
+function openBattleMenu(){if(mode==='menu')return;gamePaused=true;openPanel('<h2>Oyun Menüsü</h2><p style="color:#d8c8a5">Savaş duraklatıldı. İlerlemen otomatik kaydediliyor.</p><div class="grid"><button data-act="resume">Savaşa Devam Et</button><button data-act="shopBattle">Mağazayı Aç</button><button data-act="homeBattle">Ana Menüye Dön</button></div>')}
+function returnToMainMenu(){after=null;afterT=0;ended=true;gamePaused=false;pr=[];drag=null;joy=null;aimLock=null;closePanel();mainMenu('Taş Kale Savaşı','Savaş menüye döndü. İlerlemen korunuyor.')}
+function handleBackButton(){if(settingsPanel.classList.contains('open')){settingsPanel.classList.remove('open');return true}if(panelOpen()){closePanel();return true}if(mode!=='menu'){openBattleMenu();return true}return false}
 function panelOpen(){return panel.classList.contains('open')||settingsPanel.classList.contains('open')}
 function openSel(){let h='<h2>Bölüm Seç</h2><div class="grid">';for(let i=0;i<LV.length;i++){const st=SV.stars[i]||0;h+='<button data-act="lvl" data-i="'+i+'"'+(i>SV.camp?' disabled':'')+'>'+(i+1)+'<small>'+(i>SV.camp?'🔒':'★'.repeat(st)+'☆'.repeat(3-st))+'</small></button>'}openPanel(h+'</div>')}
 function openShop(){let h='<div class="shopHero"><div><strong>Kraliyet Cephaneliği</strong><small>Cephanelik, tahkimat ve otomatik savunma yükseltmeleri.</small></div><div class="shopCoin">🪙 '+SV.coins+' altın</div></div><div class="shopGrid">';UPG.forEach(u=>{const lv=SV.upg[u.k]||0,cost=u.c*(lv+1),max=lv>=3;h+='<section class="shopCard"><div class="shopIcon">'+u.icon+'</div><small style="color:#e8c25a">'+u.group+'</small><b>'+u.n+'</b><p>'+u.d+'</p><div class="shopLevel"><span>Gelişim seviyesi</span><strong>'+lv+'/3</strong></div><div class="shopTrack"><span style="width:'+(lv/3*100)+'%"></span></div><button data-act="buy" data-k="'+u.k+'"'+(max||SV.coins<cost?' disabled':'')+'>'+(max?'✓ En yüksek seviye':(cost+' 🪙 Satın al'))+'</button></section>'});h+='</div><p class="shopNote">Yükseltmeler kaydına otomatik işlenir. Zırh gelen hasarı azaltır; okçu kulesi her düşman atışından sonra otomatik karşılık verir.</p>';openPanel(h)}
@@ -333,7 +339,7 @@ function buyUpg(k){const u=UPG.find(q=>q.k===k);if(!u)return;const lv=SV.upg[k]|
 function openAch(){let h='<h2>Başarımlar ('+Object.keys(SV.ach).length+'/'+ACH.length+')</h2>';ACH.forEach(a=>{h+='<div class="row"><div><b>'+(SV.ach[a.id]?'🏆 ':'🔒 ')+a.n+'</b><small>'+a.d+'</small></div></div>'});openPanel(h)}
 document.getElementById('bSel').onclick=openSel;document.getElementById('bShop').onclick=openShop;document.getElementById('bAch').onclick=openAch;
 panel.onclick=e=>{let t=e.target;while(t&&t!==panel&&!(t.getAttribute&&t.getAttribute('data-act')))t=t.parentNode;if(!t||t===panel){if(e.target===panel)closePanel();return}
- const a=t.getAttribute('data-act');if(a==='close')closePanel();else if(a==='lvl'){const i=+t.getAttribute('data-i');closePanel();go(()=>startAt(i))}else if(a==='buy')buyUpg(t.getAttribute('data-k'))};
+ const a=t.getAttribute('data-act');if(a==='close'||a==='resume')closePanel();else if(a==='shopBattle')openShop();else if(a==='homeBattle')returnToMainMenu();else if(a==='lvl'){const i=+t.getAttribute('data-i');closePanel();go(()=>startAt(i))}else if(a==='buy')buyUpg(t.getAttribute('data-k'))};
 function schedule(t,f){if(!ended){after=f;afterT=t}}
 function saveBest(){if(score>best){best=score;try{localStorage.setItem('tks_best',best)}catch(e){}}}
 function endGame(won,msg){
@@ -426,7 +432,7 @@ function fire(owner,vx,vy,ai){
  if(owner==='P'){shotBreak=0;if(ai===6)usedIce=true;if(!SV.seenTip){SV.seenTip=true;tipT=0;writeSave()}}
  const pv=owner==='P'?PP:PE,cat=owner==='P'?catP:catE,dir=owner==='P'?1:-1,ang=Math.atan2(vy,vx*dir);
  cat.ta=ang;cat.rt=.35;
- const offs=ai===2?[-.1,0,.1]:[0],power=ai===3?.82:1,sx=pv.x+dir*Math.cos(ang)*81,sy=pv.y+Math.sin(ang)*81;
+ const offs=ai===2?[-.1,0,.1]:[0],power=ai===3?.94:1,sx=pv.x+dir*Math.cos(ang)*81,sy=pv.y+Math.sin(ang)*81;
  for(const o of offs){const c=Math.cos(o),s=Math.sin(o);pr.push({x:sx,y:sy,vx:(vx*c-vy*s)*power,vy:(vx*s+vy*c)*power,owner,ai,t:0,tr:[],split:false,bn:0})}
  shotOwner=owner;mode='flight';sweep(150,360,.28,'sine',.055);noise(.16,.035,650,'lowpass');
  for(let i=0;i<8;i++)mk(pv.x,pv.y+30,rnd(-50,50),rnd(-60,0),.6,'rgba(200,190,170,.5)',6,10,-10);
@@ -456,12 +462,15 @@ function enemyFire(){
  shotInProgress=true;fire('E',-aimSpeed*Math.cos(aimAngle),-aimSpeed*Math.sin(aimAngle),enemyAmmo);
 }
 function newWind(){const o=W;if(CL.wind===0&&CL.th<2){W=0;return}W=Math.max(-2,Math.min(2,CL.wind+rnd(-.4,.4)*(1+CL.th*.05)));if(Math.abs(W-o)>.3){banner='Rüzgâr değişti';bannerT=1.2}}
+function archerTowerOrigin(){const blocks=cP?cP.list.filter(b=>b.st==='solid'&&b.c>=1&&b.c<=3):[];const top=blocks.length?Math.min(...blocks.map(b=>b.y)):GY-70;return{x:(cP?cP.x0:36)+CW*2.3,y:top-25}}
+function drawArcherTower(c){const p=archerTowerOrigin();ctx.save();ctx.translate(p.x,p.y);ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(-17,17,34,5);ctx.fillStyle='#72502e';ctx.fillRect(-13,-2,26,20);ctx.fillStyle='#b58a52';ctx.fillRect(-16,-5,32,5);ctx.fillStyle='#4b3020';ctx.fillRect(-8,2,16,14);ctx.fillStyle='#d5b27a';ctx.fillRect(-14,-10,28,5);ctx.fillStyle='#8a5a2b';ctx.beginPath();ctx.moveTo(-18,-10);ctx.lineTo(0,-23);ctx.lineTo(18,-10);ctx.closePath();ctx.fill();ctx.fillStyle='#e8c25a';ctx.fillRect(-2,-21,4,5);ctx.strokeStyle='#3b2818';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,2);ctx.lineTo(7,-8);ctx.lineTo(13,-8);ctx.stroke();ctx.restore()}
+function drawArcherArrow(){if(!archerArrow)return;const p=Math.min(1,archerArrow.t/archerArrow.duration),x=archerArrow.from.x+(archerArrow.to.x-archerArrow.from.x)*p,y=archerArrow.from.y+(archerArrow.to.y-archerArrow.from.y)*p-Math.sin(p*Math.PI)*24;ctx.save();ctx.strokeStyle='#f5d58a';ctx.lineWidth=2.5;ctx.shadowColor='#ffe7a3';ctx.shadowBlur=8;ctx.beginPath();ctx.moveTo(x-12,y+4);ctx.lineTo(x+8,y-2);ctx.stroke();ctx.fillStyle='#fff0bf';ctx.beginPath();ctx.moveTo(x+12,y-3);ctx.lineTo(x+4,y-7);ctx.lineTo(x+6,y+1);ctx.closePath();ctx.fill();ctx.restore()}
 function archerCounterattack(){
  const level=Math.min(3,SV.upg.archer||0);if(level<=0||!cE||ended)return;
  const targets=cE.list.filter(b=>b.st==='solid').sort((a,b)=>a.r-b.r||Math.abs(a.c-4)-Math.abs(b.c-4));
- if(!targets.length)return;const target=targets[0],damage=.22+level*.16;
- for(let i=0;i<Math.min(2,level);i++)mk(cP.x0+NC*CW-4,target.y+CH*.35,rnd(100,180),rnd(-90,-35),.35,'#f2d18a',2,-2,180);
- hurt(target,damage,target.x+CW/2,target.y+CH/2,90);toast('🏹 Okçu kulesi karşılık verdi!');
+ if(!targets.length)return;const target=targets[0],damage=.22+level*.16,from=archerTowerOrigin();
+ archerArrow={from,to:{x:target.x+CW/2,y:target.y+CH/2},t:0,duration:.38};
+ hurt(target,damage,target.x+CW/2,target.y+CH/2,90);toast('🏹 Okçu kulesi düşman yapısına '+damage.toFixed(2)+' hasar verdi!');
 }
 function afterShot(owner){
  if(ended)return;shotInProgress=false;mode='resolving';if(owner==='P'&&shotBreak>=8)unlock('big');
@@ -473,6 +482,7 @@ function afterShot(owner){
 function solidAt(x,y){for(const c of ALLC)for(const b of c.list)if(b.st==='solid'&&x>b.x&&x<b.x+CW&&y>b.y&&y<b.y+CH)return true;return false}
 
 function update(dt0){
+ if(gamePaused)return;
  let dt=dt0;
  time+=dt;shake*=Math.pow(.02,dt);flash=Math.max(0,flash-dt0*1.6);
  if(banner){bannerT-=dt0;if(bannerT<=0)banner=''}
@@ -501,6 +511,7 @@ function update(dt0){
  const lv=mode==='aim'?curAim():null;
  if(lv&&catP.rt<=0){let a=Math.atan2(-lv.vy,-lv.vx);if(a>0)a-=6.283;catP.ta=a}else if(!lv&&catP.rt<=0&&mode==='aim')catP.ta=REST;
 
+ if(archerArrow){archerArrow.t+=dt0;if(archerArrow.t>=archerArrow.duration)archerArrow=null}
  for(const c of ALLC){
   if(c.col){c.ct-=dt;if(c.ct<=0){const b=c.list.find(q=>q.st==='solid');if(b){detach(b,rnd(-50,50),0);c.ct=.06;shake=Math.max(shake,4)}}}
   for(const b of c.list){
@@ -521,7 +532,7 @@ function update(dt0){
   else if(w.st==='fall'){w.vy+=GRAV*dt;w.x+=w.vx*dt;w.y+=w.vy*dt;w.rot+=w.vr*dt;w.vx*=.98;
    if(w.y>=GY){w.y=GY;w.st='dead';w.vx=0;w.vr=0;w.rot=w.side==='P'?-Math.PI/2:Math.PI/2;dust(w.x,GY-4,2);noise(.15,.1,900)}}
  }
- if(!ended){if(cE.keep.st!=='solid')endGame(true,'Kale fethedildi!');else if(cP.keep.st!=='solid')endGame(false,'Kalen yıkıldı!')}
+ if(!ended)checkCastleVictory();
 
  for(let i=pr.length-1;i>=0;i--){
   const p=pr[i];p.vx+=wv*WK*dt;p.vy+=GRAV*dt;p.vx*=Math.pow(.996,dt*60);p.vy*=Math.pow(.998,dt*60);p.x+=p.vx*dt;p.y+=p.vy*dt;p.t+=dt;
@@ -653,7 +664,7 @@ function drawCell(b,ex){
   ctx.fillRect(3+seed*8,5,2,1);ctx.fillRect(12+seed*5,13,3,1);
   if(seed>.66){ctx.strokeStyle='rgba(25,22,18,.22)';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(5+seed*5,4);ctx.lineTo(8+seed*5,8);ctx.lineTo(6+seed*5,12);ctx.stroke()}
  }
- if(b.hp<b.mhp){const n=Math.ceil((1-b.hp/b.mhp)*b.cr.length);
+ if(b.hp<b.mhp){const ratio=Math.max(0,b.hp/b.mhp);ctx.fillStyle='rgba(18,12,12,.82)';ctx.fillRect(1,-4,w-2,3);ctx.fillStyle=ratio>.6?'#8ed06d':ratio>.3?'#e8b84e':'#e35b4f';ctx.fillRect(1,-4,(w-2)*ratio,3);const n=Math.ceil((1-ratio)*b.cr.length);
   for(let i=0;i<n;i++){const p=b.cr[i];ctx.strokeStyle='rgba(255,255,255,.22)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p[0][0]+.8,p[0][1]);for(let k=1;k<p.length;k++)ctx.lineTo(p[k][0]+.8,p[k][1]);ctx.stroke();
    ctx.strokeStyle='rgba(12,10,8,.9)';ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(p[0][0],p[0][1]);for(let k=1;k<p.length;k++)ctx.lineTo(p[k][0],p[k][1]);ctx.stroke()}}
  if(b.burn>0){ctx.fillStyle='rgba(255,120,20,.3)';ctx.fillRect(0,0,w,h)}
@@ -794,7 +805,8 @@ function drawPath(x,y,vx,vy){
   ctx.moveTo(impact.x,markY+9);ctx.lineTo(impact.x,markY+16);ctx.stroke();ctx.restore();
  }
 }
-function integrity(c){let s=0;for(const b of c.list)if(b.st==='solid')s++;return s/c.list.length}
+function integrity(c){if(!c||!c.list.length)return 0;let hp=0,max=0;for(const b of c.list){max+=b.mhp;if(b.st==='solid')hp+=Math.max(0,b.hp)}return max?Math.max(0,Math.min(1,hp/max)):0}
+function checkCastleVictory(){if(ended)return;if(integrity(cE)<=0.001)endGame(true,'Rakip kalesinin bütün yapıları yıkıldı!');else if(integrity(cP)<=0.001)endGame(false,'Kalenin bütün yapıları yıkıldı!')}
 
 function drawHUD(){
  const L=CL;
@@ -823,13 +835,13 @@ function drawHUD(){
 function draw(){
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#080c14';ctx.fillRect(0,0,innerWidth,innerHeight);
  ctx.setTransform(dpr*sc,0,0,dpr*sc,(ox+rnd(-shake,shake)*sc)*dpr,(oy+rnd(-shake,shake)*sc)*dpr);
- drawBG();drawCastle(cP);drawCastle(cE);drawCastle(cM);
+ drawBG();drawCastle(cP);drawCastle(cE);drawCastle(cM);if((SV.upg.archer||0)>0&&cP)drawArcherTower(cP);drawArcherArrow();
  for(const w of warriors)drawWarrior(w);
  drawCat(PP,catP,1);drawCat(PE,catE,-1);
  for(const g of gt)drawTrail(g.tr,g.ai,g.life/.8);
  for(const p of pr)drawTrail(p.tr,p.ai,1);
  const lv=mode==='aim'?curAim():null;
- if(lv){const previewPower=sel===3?.82:1;drawPath(PP.x+Math.cos(Math.atan2(lv.vy,lv.vx))*81,PP.y+Math.sin(Math.atan2(lv.vy,lv.vx))*81,lv.vx*previewPower,lv.vy*previewPower);if(drag){ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=2;ctx.setLineDash([6,6]);ctx.beginPath();ctx.moveTo(drag.sx,drag.sy);ctx.lineTo(drag.cx,drag.cy);ctx.stroke();ctx.setLineDash([])}}
+ if(lv){const previewPower=sel===3?.94:1;drawPath(PP.x+Math.cos(Math.atan2(lv.vy,lv.vx))*81,PP.y+Math.sin(Math.atan2(lv.vy,lv.vx))*81,lv.vx*previewPower,lv.vy*previewPower);if(drag){ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=2;ctx.setLineDash([6,6]);ctx.beginPath();ctx.moveTo(drag.sx,drag.sy);ctx.lineTo(drag.cx,drag.cy);ctx.stroke();ctx.setLineDash([])}}
  for(const sw of shockwaves){
   const a=Math.max(0,sw.life/sw.maxLife);
   ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=sw.col;ctx.lineWidth=lowPerf?2:3.5;
