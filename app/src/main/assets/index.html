@@ -565,6 +565,27 @@ function drawCastle(c){
   if(b.st==='solid'){ctx.translate(b.x,b.y);drawCell(b,{l:!sl(b.r,b.c-1),r:!sl(b.r,b.c+1),t:!sl(b.r-1,b.c)})}
   else{ctx.translate(b.x+CW/2,b.y+CH/2);ctx.rotate(b.rot);ctx.translate(-CW/2,-CH/2);drawCell(b,{l:1,r:1,t:1})}
   ctx.restore()}
+ // Kule taçları, mazgallar ve kemerli mazgal pencereleri.
+ if(c.side!=='M'){
+  const stone=c.side==='P'?'#b9a58a':'#aa9279',shade=c.side==='P'?'#76624f':'#725846';
+  for(const col of [1,7]){
+   let top=null;for(let r=0;r<c.n;r++){const q=c.g[r]&&c.g[r][col];if(q&&q.st==='solid'){top=q;break}}
+   if(top){
+    const tx=top.x-2,ty=top.y-7,tw=CW+4;
+    ctx.fillStyle='rgba(25,20,17,.24)';ctx.fillRect(tx+2,ty+5,tw,5);
+    ctx.fillStyle=stone;ctx.fillRect(tx,ty,tw,7);
+    ctx.fillStyle='#e0c9a7';ctx.fillRect(tx,ty,tw,2);
+    ctx.fillStyle=shade;for(let m=0;m<4;m++)ctx.fillRect(tx+3+m*10,ty-5,6,6);
+    ctx.fillStyle='rgba(35,28,24,.72)';ctx.beginPath();ctx.moveTo(top.x+CW*.34,top.y+CH*.72);ctx.lineTo(top.x+CW*.34,top.y+CH*.38);ctx.quadraticCurveTo(top.x+CW*.5,top.y+CH*.12,top.x+CW*.66,top.y+CH*.38);ctx.lineTo(top.x+CW*.66,top.y+CH*.72);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(232,211,177,.42)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(top.x+CW*.5,top.y+CH*.3);ctx.lineTo(top.x+CW*.5,top.y+CH*.72);ctx.stroke();
+   }
+  }
+  // İnce taş derzleri ve cephe ışığı.
+  for(const b of c.list){if(b.st!=='solid'||b.r%2!==0||b.c%2!==0)continue;
+   ctx.strokeStyle='rgba(48,38,29,.16)';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(b.x+5,b.y+CH-4);ctx.lineTo(b.x+CW-5,b.y+CH-4);ctx.stroke();
+   ctx.strokeStyle='rgba(255,237,205,.16)';ctx.beginPath();ctx.moveTo(b.x+4,b.y+4);ctx.lineTo(b.x+CW-4,b.y+4);ctx.stroke();
+  }
+ }
  // Yan burçlarda dalgalanan sancaklar, kalelerin siluetini güçlendirir.
  if(c.side!=='M'){
   const flagColor=c.side==='P'?'#397ed0':'#d34a3e';
@@ -662,7 +683,16 @@ function draw(){
   else{ctx.globalAlpha=Math.max(0,Math.min(1,p.life/p.max*1.5));ctx.fillStyle=p.col;
    if(p.kind===1){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillRect(-p.r,-p.r,p.r*2,p.r*1.6);ctx.restore()}else{ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fill()}}}
  ctx.globalAlpha=1;
- for(const p of pr){const A=AM[p.ai];ctx.fillStyle='#22222a';ctx.beginPath();ctx.arc(p.x,p.y,8,0,6.283);ctx.fill();ctx.fillStyle=A.c;ctx.beginPath();ctx.arc(p.x-2,p.y-2,4,0,6.283);ctx.fill()}
+ for(const p of pr){
+  const A=AM[p.ai],ang=Math.atan2(p.vy,p.vx);
+  ctx.save();ctx.translate(p.x,p.y);ctx.rotate(ang);
+  if(!lowPerf){ctx.shadowColor=A.c;ctx.shadowBlur=13}
+  ctx.fillStyle='rgba(15,17,24,.9)';ctx.beginPath();ctx.ellipse(0,0,10,6,0,0,6.283);ctx.fill();
+  ctx.fillStyle=A.c;ctx.beginPath();ctx.ellipse(1,-1,7,4,0,0,6.283);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.8)';ctx.beginPath();ctx.ellipse(2,-2,3,1.5,0,0,6.283);ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-7,0);ctx.lineTo(-12,0);ctx.stroke();
+  ctx.restore();
+ }
  drawWeather();
  if(flash>0){ctx.fillStyle='rgba(255,255,255,'+flash*.5+')';ctx.fillRect(-20,-20,WW+40,WH+40)}
  drawHUD();
