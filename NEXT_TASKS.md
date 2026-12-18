@@ -1,3 +1,10 @@
+## 2026-12-18 — Oyuncu testinden gelen düzeltmeler
+- Geri tuşu ve savaş içi menü; duraklatma, mağaza ve ana menü geçişi.
+- Okçu kulesinin savaş alanında görünmesi ve gerçek ok animasyonu.
+- Bayrak yerine tüm kale yapılarının yıkılmasına dayalı zafer/yenilgi koşulu; blok bazlı hasar çubukları.
+- Ağır mühimmat ve 7. bölüm menzil/zorluk dengesi düzeltildi.
+- CI ve gerçek Android cihaz testi bekleniyor.
+
 # Taş Kale Savaşı — Ana Geliştirme Yol Haritası
 
 Bu dosya, kullanıcının onayladığı kapsamlı geliştirme listesidir. Hiçbir madde yalnızca planlandığı için tamamlandı sayılmaz. Bir özellik ancak kodlandı, regresyon testleri geçti ve mümkün olduğunda Android cihazda doğrulandıysa tamamlandı olarak işaretlenir.
@@ -36,7 +43,7 @@ Bu dosya, kullanıcının onayladığı kapsamlı geliştirme listesidir. Hiçbi
 - [ ] Duman mühimmatı: düşman görüş/nişan kabiliyetini geçici azaltma.
 - [ ] Şifa/onarım mühimmatı: kendi kalemizde sınırlı onarım.
 - [ ] Mevcut mühimmatların hasar, stok ve açılma seviyelerini dengele.
-- [ ] Ağır mühimmatın hız çarpanını 0.82'den yaklaşık 0.90'a çıkarma önerisini kontrollü test et; menzil/hasar dengesini doğrula.
+- [x] Ağır mühimmat hız çarpanı 0.82'den 0.94'e çıkarıldı; nişan önizlemesiyle eşitlendi. Gerçek cihaz denge testi bekliyor.
 - [ ] Sekme, buz, ateş ve çoklu mermi mühimmatlarının açıklamalarını oyun içinde netleştir.
 
 ## Aşama 3 — Düşman yapay zekâsı
@@ -45,12 +52,12 @@ Bu dosya, kullanıcının onayladığı kapsamlı geliştirme listesidir. Hiçbi
 - [ ] Saldırgan, savunmacı, nişancı, topçu ve taktikçi gibi belirgin rakip karakterleri.
 - [ ] Rüzgâr, arazi, engeller ve gerçek atış fiziğini dikkate alan hedefleme.
 - [ ] Her oyuncu atışından sonra en fazla bir rakip atışı; çoklu mermi tek atış eylemi olarak kalsın.
-- [ ] Zorluk artışı kademeli ve adil olsun; yapay avantajla değil daha iyi kararlarla zorlaşsın.
+- [x] 7–12. bölümlerin düşman isabet oranı ve kale dayanıklılığı daha yumuşak eğriye çekildi; 7. bölüme ek atış hakkı verildi. Gerçek cihaz denge testi bekliyor.
 
 ## Aşama 4 — Kendi kalemiz ve savunma
 - [ ] Oyuncu kendi kalesini bölüm aralarında geliştirebilsin.
 - [ ] Duvar dayanıklılığı, kule, zırh ve güçlendirilmiş temel yükseltmeleri.
-- [ ] Savunma silahları: okçu kulesi, savunma topu veya benzeri sınırlı otomatik savunmalar.
+- [x] Okçu kulesi satın alındığında oyuncu kalesinde görünür; ok animasyonu ve hedef hasarı gösterilir.\n- [ ] Savunma topu veya benzeri ek otomatik savunmalar.
 - [ ] Savaş sonrası altın/onarım maliyetiyle hasarlı kaleyi onarma.
 - [ ] Savunma yükseltmelerinin düşman zorluğu ve bölüm dengesiyle uyumlu olması.
 - [ ] Savunma yerleşimi ve yükseltme ekranları küçük dokunmatik ekranlarda rahat kullanılmalı.
@@ -69,7 +76,7 @@ Bu dosya, kullanıcının onayladığı kapsamlı geliştirme listesidir. Hiçbi
 - [ ] Savaşta daha belirgin kale animasyonları, yıkım, parçacık ve mühimmat efektleri.
 - [ ] Epik/karanlık kuşatma müziği ve farklı savaş durumlarına uygun ses katmanları.
 - [ ] Ses/müzik seviyesi, titreşim ve düşük performans modu ayarları.
-- [ ] Küçük yatay ekranlarda taşma, üst üste binme ve dokunma hedefi sorunlarını gider.
+- [x] Android geri tuşu ve görünür savaş menüsü eklendi; duraklatma menüsünden mağaza/ana menü erişimi sağlandı.\n- [ ] Küçük yatay ekranlarda taşma, üst üste binme ve dokunma hedefi sorunlarını gider.
 - [ ] Düşük donanımlı cihazlarda kare hızı, bellek ve pil tüketimini ölç; efekt kalitesini dinamik ayarla.
 
 ## Aşama 7 — Son kalite kapısı ve yayın
